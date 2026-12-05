@@ -5,7 +5,7 @@ on:
 
 jobs:
   dump-api:
-    uses: JavierSegoviaCordoba/reusable-workflows/.github/workflows/dump-api.yaml@6ad96fc4df3526391b8f31292d99d3371f60cc4b # main
+    uses: JavierSegoviaCordoba/reusable-workflows/.github/workflows/dump-api.yaml@e197d17747f4f1e7f4f9d27359262233fc06d1fe # main
     with:
       restore-kotlin-native-cache: false
     secrets: inherit

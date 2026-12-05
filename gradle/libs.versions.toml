@@ -1,5 +1,5 @@
 [versions]
-hubdle = "0.21.0"
+hubdle = "0.22.0"
 
 [plugins]
 javiersc-hubdle = { id = "com.javiersc.hubdle", version.ref = "hubdle" }

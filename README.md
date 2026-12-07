@@ -495,6 +495,50 @@ It works on settings and project script files.
 
 ---
 
+## Calver
+
+The `com.javiersc.calver` plugin manages product versions with calendar versioning, reusing
+everything from semver: tag prefix, stages, tasks, extension options, GitHub options and the
+insignificant and `DIRTY` suffixes. The properties, extension and tasks use `calver` instead of
+`semver`: `calver.stage`, `calver.tagPrefix`, `calver { }`, `printCalver`, `writeCalver`,
+`createCalverTag` and `pushCalverTag`.
+
+```kotlin
+plugins {
+    id("com.javiersc.calver") version "$version"
+}
+```
+
+The format is `<year>.<month>.<micro>[-<stage>.<num>]`, without leading zeros, for example
+`2026.12.0`, `2026.12.1` or `2027.1.0-rc.1`. The year and the month are taken from the HEAD commit
+committer date in UTC, so the same commit always has the same version. `micro` starts at `0` every
+month and it is increased in each release of the same month. There are no scopes.
+
+When the month of the HEAD commit is not the month of the last tag, the next version moves to the
+new month, even if a pre-release is in progress:
+
+```shell
+# Last tag = v2026.12.0-alpha.1
+                                         # HEAD in December      # HEAD in January 2027
+./gradlew "-Pcalver.stage=alpha"         # v2026.12.0-alpha.2    # v2027.1.0-alpha.1
+./gradlew "-Pcalver.stage=beta"          # v2026.12.0-beta.1     # v2027.1.0-beta.1
+./gradlew "-Pcalver.stage=rc"            # v2026.12.0-rc.1       # v2027.1.0-rc.1
+./gradlew "-Pcalver.stage=snapshot"      # v2026.12.0-SNAPSHOT   # v2027.1.0-SNAPSHOT
+./gradlew "-Pcalver.stage=final"         # v2026.12.0            # v2027.1.0
+./gradlew "-Pcalver.stage=auto"          # v2026.12.0-alpha.2    # v2027.1.0-alpha.1
+
+# Last tag = v2026.12.0
+                                         # HEAD in December      # HEAD in January 2027
+./gradlew "-Pcalver.stage=alpha"         # v2026.12.1-alpha.1    # v2027.1.0-alpha.1
+./gradlew "-Pcalver.stage=snapshot"      # v2026.12.1-SNAPSHOT   # v2027.1.0-SNAPSHOT
+./gradlew "-Pcalver.stage=final"         # v2026.12.1            # v2027.1.0
+./gradlew "-Pcalver.stage=auto"          # v2026.12.1            # v2027.1.0
+```
+
+Without a stage, the version is the last tag with the commits and the hash, as semver does, for
+example `2026.12.0.4+26f0484`. If there are no tags, the base version is the month of the HEAD
+commit, so the first `createCalverTag` creates, for example, `v2026.12.0`.
+
 ## License
 
 ```

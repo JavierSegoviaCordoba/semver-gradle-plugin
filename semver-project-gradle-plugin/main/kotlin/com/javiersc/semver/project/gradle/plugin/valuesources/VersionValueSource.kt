@@ -115,7 +115,7 @@ constructor(private val execOperations: ExecOperations) :
                 parameters.projectTagPrefix.set(project.projectTagPrefix(scheme).get())
                 parameters.tagPrefixProperty.set(project.tagPrefixProperty(scheme).get())
                 parameters.stageProperty.set(project.stageProperty(scheme).orNull)
-                parameters.scopeProperty.set(project.scopeProperty(scheme).orNull)
+                parameters.scopeProperty.set(project.scopeProperty.orNull)
                 parameters.creatingSemverTag.set(project.isCreatingTag(scheme))
                 parameters.checkClean.set(project.checkCleanProperty(scheme).get())
             }

@@ -5,8 +5,12 @@ import com.javiersc.semver.project.gradle.plugin.Insignificant
 import com.javiersc.semver.project.gradle.plugin.assertVersion
 import com.javiersc.semver.project.gradle.plugin.createGitIgnore
 import com.javiersc.semver.project.gradle.plugin.git
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlin.test.Test
 import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.lib.Ref
+import org.eclipse.jgit.revwalk.RevTag
+import org.eclipse.jgit.revwalk.RevWalk
 import org.gradle.testkit.runner.GradleRunner
 
 internal class OneProjectExampleTest : GradleTestKitTest() {
@@ -67,6 +71,10 @@ internal class OneProjectExampleTest : GradleTestKitTest() {
         gradlew("createSemverTag", "-Psemver.tagPrefix=v")
 
         projectDir.assertVersion("v", "0.1.0")
+        val tag: Ref = git.repository.exactRef("refs/tags/v0.1.0")
+        RevWalk(git.repository).use { walk: RevWalk ->
+            walk.parseAny(tag.objectId).shouldBeInstanceOf<RevTag>()
+        }
     }
 
     private fun GradleRunner.`4_ Run gradlew assemble`() {

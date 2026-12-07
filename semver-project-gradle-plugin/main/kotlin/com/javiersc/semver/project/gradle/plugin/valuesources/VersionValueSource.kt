@@ -7,17 +7,19 @@ import com.javiersc.semver.project.gradle.plugin.internal.calculatedVersion
 import com.javiersc.semver.project.gradle.plugin.internal.checkCleanProperty
 import com.javiersc.semver.project.gradle.plugin.internal.checkVersionIsHigherOrSame
 import com.javiersc.semver.project.gradle.plugin.internal.commitsMaxCount
-import com.javiersc.semver.project.gradle.plugin.internal.git.GitCache
+import com.javiersc.semver.project.gradle.plugin.internal.git.GitCliClient
 import com.javiersc.semver.project.gradle.plugin.internal.git.GitRef
+import com.javiersc.semver.project.gradle.plugin.internal.git.GitRepository
+import com.javiersc.semver.project.gradle.plugin.internal.git.withGit
 import com.javiersc.semver.project.gradle.plugin.internal.projectTagPrefix
 import com.javiersc.semver.project.gradle.plugin.internal.scopeProperty
-import com.javiersc.semver.project.gradle.plugin.internal.semverWarningMessage
 import com.javiersc.semver.project.gradle.plugin.internal.stageProperty
 import com.javiersc.semver.project.gradle.plugin.internal.tagPrefixProperty
 import com.javiersc.semver.project.gradle.plugin.semverExtension
 import com.javiersc.semver.project.gradle.plugin.tasks.CreateSemverTagTask
 import com.javiersc.semver.project.gradle.plugin.tasks.PushSemverTagTask
 import java.io.File
+import javax.inject.Inject
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
@@ -25,64 +27,66 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.kotlin.dsl.of
+import org.gradle.process.ExecOperations
 
-internal abstract class VersionValueSource : ValueSource<String, VersionValueSource.Params> {
+internal abstract class VersionValueSource
+@Inject
+constructor(private val execOperations: ExecOperations) :
+    ValueSource<String, VersionValueSource.Params> {
 
     override fun obtain(): String =
-        with(parameters) {
-            val isSamePrefix: Boolean = tagPrefixProperty.get() == projectTagPrefix.get()
+        withGit(gitDir = parameters.gitDir.orNull?.asFile, default = "[undefined]") { gitDir: File
+            ->
+            with(parameters) {
+                val isSamePrefix: Boolean = tagPrefixProperty.get() == projectTagPrefix.get()
 
-            val gitDir: File? = gitDir.orNull?.asFile?.takeIf { it.exists() }
-            if (gitDir == null) {
-                semverWarningMessage("There is no git directory")
-                return "[undefined]"
-            }
+                val repository: GitRepository =
+                    GitRepository(
+                        client = GitCliClient(execOperations = execOperations, gitDir = gitDir),
+                        maxCount = commitsMaxCount.get(),
+                    )
 
-            var cache: GitCache? = null
-            fun cache(): GitCache {
-                if (cache == null) {
-                    cache = GitCache(gitDir = gitDir, maxCount = parameters.commitsMaxCount)
-                }
-                return cache
-            }
+                val lastSemver: GradleVersion =
+                    repository.lastVersionInCurrentBranch(projectTagPrefix.get())
+                val lastVersionInCurrentBranch: List<String> =
+                    repository
+                        .versionsInCurrentBranch(projectTagPrefix.get())
+                        .map(GradleVersion::toString)
 
-            val lastSemver: GradleVersion =
-                cache().lastVersionInCurrentBranch(projectTagPrefix.get())
-            val lastVersionInCurrentBranch: List<String> =
-                cache().versionsInCurrentBranch(projectTagPrefix.get()).map(GradleVersion::toString)
+                val lastVersionCommitInCurrentBranch: String? =
+                    repository.lastVersionCommitInCurrentBranch(projectTagPrefix.get())?.hash
 
-            val lastVersionCommitInCurrentBranch: String? =
-                cache().lastVersionCommitInCurrentBranch(projectTagPrefix.get())?.hash
+                val version: String =
+                    calculatedVersion(
+                        stageProperty = stageProperty.orNull.takeIf { isSamePrefix },
+                        scopeProperty = scopeProperty.orNull.takeIf { isSamePrefix },
+                        isCreatingSemverTag =
+                            creatingSemverTag.get().takeIf { isSamePrefix } ?: false,
+                        lastSemverMajorInCurrentBranch = lastSemver.major,
+                        lastSemverMinorInCurrentBranch = lastSemver.minor,
+                        lastSemverPatchInCurrentBranch = lastSemver.patch,
+                        lastSemverStageInCurrentBranch = lastSemver.stage?.name,
+                        lastSemverNumInCurrentBranch = lastSemver.stage?.num,
+                        versionTagsInCurrentBranch = lastVersionInCurrentBranch,
+                        clean = repository.isClean,
+                        checkClean = checkClean.get(),
+                        lastCommitInCurrentBranch = repository.lastCommitInCurrentBranch?.hash,
+                        commitsInCurrentBranch =
+                            repository.commitsInCurrentBranch.map(GitRef.Commit::hash),
+                        headCommit = repository.headCommit.commit.hash,
+                        lastVersionCommitInCurrentBranch = lastVersionCommitInCurrentBranch,
+                    )
 
-            val version: String =
-                calculatedVersion(
-                    stageProperty = stageProperty.orNull.takeIf { isSamePrefix },
-                    scopeProperty = scopeProperty.orNull.takeIf { isSamePrefix },
-                    isCreatingSemverTag = creatingSemverTag.get().takeIf { isSamePrefix } ?: false,
-                    lastSemverMajorInCurrentBranch = lastSemver.major,
-                    lastSemverMinorInCurrentBranch = lastSemver.minor,
-                    lastSemverPatchInCurrentBranch = lastSemver.patch,
-                    lastSemverStageInCurrentBranch = lastSemver.stage?.name,
-                    lastSemverNumInCurrentBranch = lastSemver.stage?.num,
-                    versionTagsInCurrentBranch = lastVersionInCurrentBranch,
-                    clean = cache().isClean,
-                    checkClean = checkClean.get(),
-                    lastCommitInCurrentBranch = cache().lastCommitInCurrentBranch?.hash,
-                    commitsInCurrentBranch =
-                        cache().commitsInCurrentBranch.map(GitRef.Commit::hash),
-                    headCommit = cache().headCommit.commit.hash,
-                    lastVersionCommitInCurrentBranch = lastVersionCommitInCurrentBranch,
+                val gradleVersion = GradleVersion(version)
+                val mappedVersion: String = versionMapper.get().map(gradleVersion)
+
+                checkVersionIsHigherOrSame(
+                    version = mappedVersion,
+                    lastVersionInCurrentBranch = lastSemver,
                 )
 
-            val gradleVersion = GradleVersion(version)
-            val mappedVersion: String = versionMapper.get().map(gradleVersion)
-
-            checkVersionIsHigherOrSame(
-                version = mappedVersion,
-                lastVersionInCurrentBranch = lastSemver,
-            )
-
-            mappedVersion
+                mappedVersion
+            }
         }
 
     internal interface Params : ValueSourceParameters {

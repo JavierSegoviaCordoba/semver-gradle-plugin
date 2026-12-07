@@ -1,8 +1,7 @@
 package com.javiersc.semver.project.gradle.plugin
 
 import com.javiersc.semver.project.gradle.plugin.internal.DefaultTagPrefix
-import com.javiersc.semver.project.gradle.plugin.internal.git.GitCache
-import com.javiersc.semver.project.gradle.plugin.internal.semverWarningMessage
+import com.javiersc.semver.project.gradle.plugin.valuesources.CommitsValueSource
 import java.io.File
 import javax.inject.Inject
 import org.gradle.api.Project
@@ -23,16 +22,14 @@ constructor(objects: ObjectFactory, providers: ProviderFactory) {
 
     public abstract val gitDir: DirectoryProperty
 
-    public val commits: Provider<List<Commit>> = providers.provider {
-        val gitDir: File? = gitDir.orNull?.asFile?.takeIf { it.exists() }
-        if (gitDir == null) {
-            semverWarningMessage("There is no git directory")
-            return@provider emptyList()
-        }
-        GitCache(gitDir = gitDir, maxCount = commitsMaxCount).commitsInTheCurrentBranchPublicApi
-    }
-
     public val commitsMaxCount: Property<Int> = objects.property<Int>().convention(-1)
+
+    public val commits: Provider<List<Commit>> =
+        CommitsValueSource.register(
+            providers = providers,
+            gitDir = gitDir,
+            commitsMaxCount = commitsMaxCount,
+        )
 
     public val tagPrefix: Property<String> = objects.property<String>().convention(DefaultTagPrefix)
 

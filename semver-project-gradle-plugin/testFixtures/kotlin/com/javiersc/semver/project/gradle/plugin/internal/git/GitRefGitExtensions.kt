@@ -59,21 +59,6 @@ internal fun Git.commitHash(ref: Ref): String = commitHash(ref.objectId)
 internal fun Git.commitHash(objectId: ObjectId): String =
     repository.parseCommit(objectId).toObjectId().name
 
-internal fun commitsBetweenTwoCommitsIncludingLastExcludingFirst(
-    fromCommit: String?,
-    toCommit: String?,
-    commitsInCurrentBranch: List<String>,
-): List<String> {
-    val to: Int = commitsInCurrentBranch.indexOf(toCommit)
-    val from: Int = commitsInCurrentBranch.indexOf(fromCommit)
-
-    return when {
-        (to == -1 || from == -1) -> emptyList()
-        to > from -> commitsInCurrentBranch.subList(from, to)
-        else -> commitsInCurrentBranch.subList(to, from)
-    }
-}
-
 internal val Git.commitsInCurrentBranchFullMessage: List<String>
     get() = commitsInCurrentBranchRevCommit.map(RevCommit::getFullMessage)
 

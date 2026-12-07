@@ -45,8 +45,13 @@ fun assertVersionFromExpectVersionFile(file: File) {
     file.assertVersion(tagPrefix, sanitizeVersion, insignificant)
 }
 
-fun File.assertVersion(prefix: String, version: String, insignificant: Insignificant? = null) {
-    val buildVersionFile = resolve("build/semver/version.txt")
+fun File.assertVersion(
+    prefix: String,
+    version: String,
+    insignificant: Insignificant? = null,
+    schemeId: String = "semver",
+) {
+    val buildVersionFile = resolve("build/$schemeId/version.txt")
     val buildVersion = buildVersionFile.readLines().first()
     val buildTagVersion = buildVersionFile.readLines()[1]
     printExpectedAndActualVersions(buildVersion, version, insignificant, buildTagVersion, prefix)

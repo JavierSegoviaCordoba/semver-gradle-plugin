@@ -41,6 +41,21 @@ hubdle {
                             )
                         )
                     }
+                    create("CalverPlugin") {
+                        id = "com.javiersc.calver"
+                        displayName = "Calver"
+                        description = "Manage project versions automatically with git tags and the calendar"
+                        implementationClass = "com.javiersc.semver.gradle.plugin.CalverPlugin"
+                        tags.set(
+                            listOf(
+                                "calver",
+                                "calendar versioning",
+                                "calendar version",
+                                "git tags",
+                                "git version",
+                            )
+                        )
+                    }
                 }
             }
 

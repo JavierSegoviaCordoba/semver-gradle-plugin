@@ -156,5 +156,6 @@ internal fun GitRepository.calculatedVersion(
             commitsInCurrentBranch = commitsInCurrentBranch.map(GitRef.Commit::hash),
             headCommit = headCommit.commit.hash,
             lastVersionCommitInCurrentBranch = lastVersionCommitInCurrentBranch(tagPrefix)?.hash,
+            calendar = null,
         )
 }

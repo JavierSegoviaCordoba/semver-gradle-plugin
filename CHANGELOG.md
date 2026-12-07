@@ -4,6 +4,8 @@
 
 ### Added
 
+- `com.javiersc.calver` plugin for calendar versioning, `<year>.<month>.<micro>[-<stage>.<num>]`, based on the HEAD commit committer date in UTC
+
 ### Changed
 
 - Minimum required Java version to 17

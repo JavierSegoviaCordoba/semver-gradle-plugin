@@ -6,6 +6,9 @@ import com.javiersc.semver.project.gradle.plugin.Tag
 import com.javiersc.semver.project.gradle.plugin.internal.InitialVersion
 import com.javiersc.semver.project.gradle.plugin.internal.semverWarningMessage
 import com.javiersc.semver.project.gradle.plugin.internal.warningLastVersionIsNotHigherVersion
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneOffset.UTC
 
 internal class GitRepository(private val client: GitClient, private val maxCount: Int) {
 
@@ -17,9 +20,15 @@ internal class GitRepository(private val client: GitClient, private val maxCount
 
     internal val isClean: Boolean by lazy { client.isClean }
 
-    internal val headCommit: GitRef.Head by lazy {
+    private val head: GitCommitInfo by lazy {
         check(hasCommits) { NoCommitsMessage }
-        GitRef.Head(client.head.toGitRefCommit())
+        client.head
+    }
+
+    internal val headCommit: GitRef.Head by lazy { GitRef.Head(head.toGitRefCommit()) }
+
+    internal val headCommitYearMonth: YearMonth by lazy {
+        YearMonth.from(Instant.ofEpochSecond(head.committerTimestampEpochSecond).atZone(UTC))
     }
 
     private val commitsInCurrentBranchInfo: List<GitCommitInfo> by lazy {

@@ -2,8 +2,8 @@ package com.javiersc.semver.project.gradle.plugin
 
 import com.javiersc.semver.project.gradle.plugin.internal.AdditionalVersionData
 import com.javiersc.semver.project.gradle.plugin.internal.calculatedVersion
-import com.javiersc.semver.project.gradle.plugin.internal.git.GitCache
 import com.javiersc.semver.project.gradle.plugin.internal.git.GitRef
+import com.javiersc.semver.project.gradle.plugin.internal.git.GitRepository
 import com.javiersc.semver.project.gradle.plugin.internal.git.lastCommitInCurrentBranch
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -69,19 +69,19 @@ internal class CalculatedVersionTest {
     fun `calculated version`() {
         initialCommitAnd {
             val git: Git = git
-            fun cache() = GitCache(gitDir = git.repository.directory)
+            fun repository() = GitRepository(gitDir = git.repository.directory)
 
-            cache()
+            repository()
                 .calculatedVersion()
                 .shouldBe("v0.1.0.0+${git.lastCommitInCurrentBranch!!.hash.take(7)}")
 
-            cache().calculatedVersion(isCreatingTag = true).shouldBe("v0.1.0")
+            repository().calculatedVersion(isCreatingTag = true).shouldBe("v0.1.0")
 
-            cache()
+            repository()
                 .calculatedVersion(stage = "auto", scope = "auto", isCreatingTag = false)
                 .shouldBe("v0.1.0")
 
-            cache()
+            repository()
                 .calculatedVersion(stage = "auto", scope = "auto", isCreatingTag = true)
                 .shouldBe("v0.1.0")
 
@@ -90,47 +90,47 @@ internal class CalculatedVersionTest {
             git.commit().setMessage("2 commit").call()
             git.tag().setName("v1.0.0").call()
 
-            cache().calculatedVersion().shouldBe("v1.0.0")
+            repository().calculatedVersion().shouldBe("v1.0.0")
 
-            cache().calculatedVersion(isCreatingTag = true).shouldBe("v1.0.1")
+            repository().calculatedVersion(isCreatingTag = true).shouldBe("v1.0.1")
 
-            cache().calculatedVersion(stage = "auto", scope = "auto").shouldBe("v1.0.1")
+            repository().calculatedVersion(stage = "auto", scope = "auto").shouldBe("v1.0.1")
 
             resolve("3 commit.txt").createNewFile()
-            cache().calculatedVersion().shouldBe("v1.0.0.0+DIRTY")
+            repository().calculatedVersion().shouldBe("v1.0.0.0+DIRTY")
 
-            cache().calculatedVersion(checkClean = false).shouldBe("v1.0.0")
+            repository().calculatedVersion(checkClean = false).shouldBe("v1.0.0")
 
             git.add().addFilepattern(".").call()
             git.commit().setMessage("3 commit").call()
 
-            cache()
+            repository()
                 .calculatedVersion()
                 .shouldBe("v1.0.0.1+${git.lastCommitInCurrentBranch!!.hash.take(7)}")
 
-            cache().calculatedVersion(scope = "auto", checkClean = false).shouldBe("v1.0.1")
+            repository().calculatedVersion(scope = "auto", checkClean = false).shouldBe("v1.0.1")
 
-            cache().calculatedVersion(stage = "auto", scope = "auto").shouldBe("v1.0.1")
+            repository().calculatedVersion(stage = "auto", scope = "auto").shouldBe("v1.0.1")
 
             resolve("4 commit.txt").createNewFile()
-            cache()
+            repository()
                 .calculatedVersion(checkClean = false)
                 .shouldBe("v1.0.0.1+${git.lastCommitInCurrentBranch!!.hash.take(7)}")
 
-            cache()
+            repository()
                 .calculatedVersion(stage = "snapshot", checkClean = false)
                 .shouldBe("v1.0.1-SNAPSHOT")
-            cache()
+            repository()
                 .calculatedVersion(stage = "alpha", checkClean = false)
                 .shouldBe("v1.0.1-alpha.1")
-            cache()
+            repository()
                 .calculatedVersion(stage = "snapshot", scope = "major", checkClean = false)
                 .shouldBe("v2.0.0-SNAPSHOT")
         }
     }
 }
 
-internal fun GitCache.calculatedVersion(
+internal fun GitRepository.calculatedVersion(
     tagPrefix: String = "v",
     stage: String? = null,
     scope: String? = null,

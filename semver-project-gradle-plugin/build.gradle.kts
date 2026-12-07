@@ -22,6 +22,11 @@ hubdle {
             main {
                 dependencies {
                     api(projects.gradleVersion)
+                }
+            }
+
+            test {
+                dependencies { //
                     implementation(hubdle.eclipse.jgit)
                 }
             }
@@ -57,4 +62,9 @@ hubdle {
             )
         }
     }
+}
+
+tasks.withType<Test>().configureEach {
+    environment("GIT_COMMITTER_NAME", "semver")
+    environment("GIT_COMMITTER_EMAIL", "semver@javiersc.com")
 }

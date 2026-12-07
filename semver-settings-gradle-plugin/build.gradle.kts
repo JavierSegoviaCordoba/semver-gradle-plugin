@@ -23,7 +23,6 @@ hubdle {
                 dependencies {
                     api(projects.gradleVersion)
                     api(projects.semverProjectGradlePlugin)
-                    implementation(hubdle.eclipse.jgit)
                 }
             }
 

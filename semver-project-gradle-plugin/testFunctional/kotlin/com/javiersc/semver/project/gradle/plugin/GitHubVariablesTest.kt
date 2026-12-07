@@ -30,7 +30,8 @@ class GitHubVariablesTest : GradleTestKitTest() {
 
     private fun GradleRunner.setEnvironmentVariables() {
         withEnvironment(
-            mapOf("GITHUB_ENV" to githubEnvFile.path, "GITHUB_OUTPUT" to githubOutputFile.path)
+            System.getenv() +
+                mapOf("GITHUB_ENV" to githubEnvFile.path, "GITHUB_OUTPUT" to githubOutputFile.path)
         )
     }
 

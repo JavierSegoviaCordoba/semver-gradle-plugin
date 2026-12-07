@@ -7,10 +7,13 @@
 ### Changed
 
 - Minimum required Java version to 17
+- Git CLI is used instead of JGit, if `git` is not available in the `PATH`, a warning is shown and the version is `[undefined]`
 
 ### Deprecated
 
 ### Fixed
+
+- version calculation in linked git worktrees
 
 ### Removed
 

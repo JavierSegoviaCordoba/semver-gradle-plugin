@@ -4,6 +4,7 @@ import com.javiersc.gradle.testkit.test.extensions.GradleTestKitTest
 import com.javiersc.semver.project.gradle.plugin.Insignificant.Dirty
 import com.javiersc.semver.project.gradle.plugin.Insignificant.Hash
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldContain
 import kotlin.test.Test
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
@@ -43,6 +44,38 @@ class GradleFeaturesTest : GradleTestKitTest() {
             git.add().addFilepattern(".").call()
             git.commit().setMessage("One").call() // change hash
             testConfigurationCache(expectTaskOutcome = TaskOutcome.SUCCESS)
+        }
+    }
+
+    @Test
+    fun `configuration cache git changes v1_0_0`() {
+        gradleTestKitTest("gradle-features/configuration cache git changes v1_0_0") {
+            projectDir.generateInitialCommitAddVersionTag()
+            withArgumentsFromTXT()
+
+            build().output.shouldContain("Configuration cache entry stored")
+            projectDir.assertVersion("v", "1.0.0")
+
+            build().output.shouldContain("Reusing configuration cache")
+            projectDir.assertVersion("v", "1.0.0")
+
+            projectDir.resolve("new.txt").createNewFile()
+            git.add().addFilepattern(".").call()
+            git.commit().setMessage("Add new").call()
+
+            build().output.shouldContain(VersionValueSourceHasChanged)
+            projectDir.assertVersion("v", "1.0.0", Hash)
+
+            build().output.shouldContain("Reusing configuration cache")
+            projectDir.assertVersion("v", "1.0.0", Hash)
+
+            git.tag().setName("v1.1.0").call()
+
+            build().output.shouldContain(VersionValueSourceHasChanged)
+            projectDir.assertVersion("v", "1.1.0")
+
+            build().output.shouldContain("Reusing configuration cache")
+            projectDir.assertVersion("v", "1.1.0")
         }
     }
 
@@ -115,3 +148,7 @@ class GradleFeaturesTest : GradleTestKitTest() {
         projectDir.assertVersion("v", "0.9.1")
     }
 }
+
+private const val VersionValueSourceHasChanged: String =
+    "configuration cache cannot be reused because a build logic input of type " +
+        "'VersionValueSource' has changed"

@@ -6,45 +6,47 @@ import org.gradle.api.provider.Provider
 
 internal const val DefaultTagPrefix = ""
 
-internal val Project.projectTagPrefixProperty: Provider<String>
-    get() = getSemverProperty(SemverProperty.ProjectTagPrefix)
+internal fun Project.projectTagPrefixProperty(scheme: VersionScheme): Provider<String> =
+    getSchemeProperty(scheme, SchemeProperty.ProjectTagPrefix)
 
-internal val Project.tagPrefixProperty: Provider<String>
-    get() = providers.provider {
-        getSemverProperty(SemverProperty.TagPrefix).orNull ?: DefaultTagPrefix
+internal fun Project.tagPrefixProperty(scheme: VersionScheme): Provider<String> =
+    providers.provider {
+        getSchemeProperty(scheme, SchemeProperty.TagPrefix).orNull ?: DefaultTagPrefix
     }
 
-internal val Project.stageProperty: Provider<String>
-    get() = getSemverProperty(SemverProperty.Stage)
+internal fun Project.stageProperty(scheme: VersionScheme): Provider<String> =
+    getSchemeProperty(scheme, SchemeProperty.Stage)
 
-internal val Project.scopeProperty: Provider<String>
-    get() = getSemverProperty(SemverProperty.Scope)
+internal fun Project.scopeProperty(scheme: VersionScheme): Provider<String> =
+    getSchemeProperty(scheme, SchemeProperty.Scope)
 
-internal val Project.remoteProperty: Provider<String>
-    get() = getSemverProperty(SemverProperty.Remote)
+internal fun Project.remoteProperty(scheme: VersionScheme): Provider<String> =
+    getSchemeProperty(scheme, SchemeProperty.Remote)
 
-internal val Project.checkCleanProperty: Provider<Boolean>
-    get() = providers.provider {
-        getSemverProperty(SemverProperty.CheckClean).orNull?.toBoolean() ?: true
+internal fun Project.checkCleanProperty(scheme: VersionScheme): Provider<Boolean> =
+    providers.provider {
+        getSchemeProperty(scheme, SchemeProperty.CheckClean).orNull?.toBoolean() ?: true
     }
 
-internal val Project.commitsMaxCount: Provider<Int>
-    get() = getSemverProperty(SemverProperty.CommitsMaxCount).map(String::toInt)
+internal fun Project.commitsMaxCount(scheme: VersionScheme): Provider<Int> =
+    getSchemeProperty(scheme, SchemeProperty.CommitsMaxCount).map(String::toInt)
 
-internal val Project.logOnlyOnRootProject: Provider<Boolean>
-    get() = providers.provider {
-        getSemverProperty(SemverProperty.LogOnlyOnRootProject).orNull?.toBoolean() ?: false
+internal fun Project.logOnlyOnRootProject(scheme: VersionScheme): Provider<Boolean> =
+    providers.provider {
+        getSchemeProperty(scheme, SchemeProperty.LogOnlyOnRootProject).orNull?.toBoolean() ?: false
     }
 
-internal enum class SemverProperty(val key: String) {
-    ProjectTagPrefix("semver.project.tagPrefix"),
-    TagPrefix("semver.tagPrefix"),
-    Stage("semver.stage"),
-    Scope("semver.scope"),
-    Remote("semver.remote"),
-    CheckClean("semver.checkClean"),
-    CommitsMaxCount("semver.commitsMaxCount"),
-    LogOnlyOnRootProject("semver.logOnlyOnRootProject"),
+internal enum class SchemeProperty(private val suffix: String) {
+    ProjectTagPrefix("project.tagPrefix"),
+    TagPrefix("tagPrefix"),
+    Stage("stage"),
+    Scope("scope"),
+    Remote("remote"),
+    CheckClean("checkClean"),
+    CommitsMaxCount("commitsMaxCount"),
+    LogOnlyOnRootProject("logOnlyOnRootProject");
+
+    fun key(scheme: VersionScheme): String = "${scheme.id}.$suffix"
 }
 
 internal enum class Stage(private val value: String) {
@@ -63,10 +65,14 @@ internal enum class Scope(private val value: String) {
     override fun toString(): String = value
 }
 
-private fun Project.getSemverProperty(semverProperty: SemverProperty): Provider<String> =
-    when {
-        gradle.startParameter.projectProperties[semverProperty.key] != null -> {
-            provider { gradle.startParameter.projectProperties[semverProperty.key] }
+private fun Project.getSchemeProperty(
+    scheme: VersionScheme,
+    schemeProperty: SchemeProperty,
+): Provider<String> {
+    val key: String = schemeProperty.key(scheme)
+    return when {
+        gradle.startParameter.projectProperties[key] != null -> {
+            provider { gradle.startParameter.projectProperties[key] }
         }
         projectDir.resolve("gradle.properties").exists() -> {
             provider {
@@ -74,10 +80,11 @@ private fun Project.getSemverProperty(semverProperty: SemverProperty): Provider<
                     .apply {
                         projectDir.resolve("gradle.properties").inputStream().use { load(it) }
                     }
-                    .getProperty(semverProperty.key)
+                    .getProperty(key)
             }
         }
         else -> {
-            providers.gradleProperty(semverProperty.key)
+            providers.gradleProperty(key)
         }
     }
+}

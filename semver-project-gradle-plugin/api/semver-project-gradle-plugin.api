@@ -148,6 +148,7 @@ public abstract class com/javiersc/semver/project/gradle/plugin/tasks/WriteSemve
 	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTask$Companion;
 	public static final field NAME Ljava/lang/String;
 	public fun <init> (Lorg/gradle/api/model/ObjectFactory;Lorg/gradle/api/file/ProjectLayout;)V
+	public final fun getSemverFile ()Lorg/gradle/api/file/RegularFileProperty;
 }
 
 public final class com/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTask$Companion {
@@ -156,7 +157,6 @@ public final class com/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTa
 public abstract class com/javiersc/semver/project/gradle/plugin/tasks/WriteVersionTask : org/gradle/api/DefaultTask {
 	public abstract fun getTagPrefix ()Lorg/gradle/api/provider/Property;
 	public abstract fun getVersion ()Lorg/gradle/api/provider/Property;
-	public final fun getVersionFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public final fun run ()V
 }
 

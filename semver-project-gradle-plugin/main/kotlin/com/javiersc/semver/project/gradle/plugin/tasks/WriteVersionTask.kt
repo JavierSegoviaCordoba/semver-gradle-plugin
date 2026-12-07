@@ -5,13 +5,11 @@ import com.javiersc.semver.project.gradle.plugin.internal.projectTagPrefix
 import kotlin.reflect.KClass
 import org.gradle.api.DefaultTask
 import org.gradle.api.Project
-import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.testing.Test
@@ -22,9 +20,7 @@ import org.gradle.language.base.plugins.LifecycleBasePlugin.BUILD_TASK_NAME
 import org.gradle.language.base.plugins.LifecycleBasePlugin.CHECK_TASK_NAME
 
 @CacheableTask
-public abstract class WriteVersionTask
-internal constructor(schemeId: String, objects: ObjectFactory, layout: ProjectLayout) :
-    DefaultTask() {
+public abstract class WriteVersionTask internal constructor(schemeId: String) : DefaultTask() {
 
     init {
         group = schemeId
@@ -34,9 +30,7 @@ internal constructor(schemeId: String, objects: ObjectFactory, layout: ProjectLa
 
     @get:Input public abstract val version: Property<String>
 
-    @OutputFile
-    public val versionFile: RegularFileProperty =
-        objects.fileProperty().convention(layout.buildDirectory.file("$schemeId/version.txt"))
+    @get:Internal internal abstract val outputFile: RegularFileProperty
 
     @TaskAction
     public fun run() {
@@ -44,7 +38,7 @@ internal constructor(schemeId: String, objects: ObjectFactory, layout: ProjectLa
         val prefix: String = tagPrefix.get()
         val versionWithPrefix = "$prefix$version"
 
-        versionFile.get().asFile.apply {
+        outputFile.get().asFile.apply {
             parentFile.mkdirs()
             createNewFile()
             writeText(

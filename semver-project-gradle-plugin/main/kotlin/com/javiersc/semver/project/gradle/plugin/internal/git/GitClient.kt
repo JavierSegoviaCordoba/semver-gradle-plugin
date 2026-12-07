@@ -25,6 +25,7 @@ internal interface GitClient {
 internal data class GitCommitInfo(
     val hash: String,
     val timestampEpochSecond: Long,
+    val committerTimestampEpochSecond: Long,
     val message: String,
     val fullMessage: String,
 )
@@ -101,10 +102,17 @@ internal class GitCliClient(private val executor: GitCommandExecutor) : GitClien
         fun parseCommit(record: String): GitCommitInfo {
             val fields: List<String> = record.split(LineFeed, limit = CommitFieldsCount)
             check(fields.size == CommitFieldsCount) { "Unexpected `git log` record: $record" }
-            val (hash: String, timestamp: String, message: String, fullMessage: String) = fields
+            val (
+                hash: String,
+                timestamp: String,
+                committerTimestamp: String,
+                message: String,
+                fullMessage: String) =
+                fields
             return GitCommitInfo(
                 hash = hash,
                 timestampEpochSecond = timestamp.toLong(),
+                committerTimestampEpochSecond = committerTimestamp.toLong(),
                 message = message,
                 fullMessage = fullMessage,
             )
@@ -131,9 +139,9 @@ internal class GitCliClient(private val executor: GitCommandExecutor) : GitClien
         const val LineFeed: Char = '\n'
         const val TagsRefPrefix: String = "refs/tags/"
         const val CommitObjectType: String = "commit"
-        const val CommitFieldsCount: Int = 4
+        const val CommitFieldsCount: Int = 5
         const val TagFieldsCount: Int = 3
-        const val CommitFormat: String = "%H%n%at%n%s%n%B"
+        const val CommitFormat: String = "%H%n%at%n%ct%n%s%n%B"
         const val TagFormat: String =
             "%(refname)%00" +
                 "%(if)%(*objectname)%(then)%(*objectname)%(else)%(objectname)%(end)%00" +

@@ -3,6 +3,7 @@ package com.javiersc.semver.project.gradle.plugin.internal
 import com.javiersc.gradle.version.GradleVersion
 import com.javiersc.gradle.version.GradleVersion.Increase
 import com.javiersc.semver.project.gradle.plugin.internal.git.commitsBetweenTwoCommitsIncludingLastExcludingFirst
+import java.time.YearMonth
 
 @Suppress("ComplexMethod")
 internal fun calculatedVersion(
@@ -21,6 +22,7 @@ internal fun calculatedVersion(
     commitsInCurrentBranch: List<String>,
     headCommit: String,
     lastVersionCommitInCurrentBranch: String?,
+    calendar: YearMonth?,
 ): String {
     val isClean: Boolean = clean || !checkClean
     val isDirty: Boolean = !isClean
@@ -82,6 +84,10 @@ internal fun calculatedVersion(
                     .copy(commits = commits, hash = hash, metadata = metadata)
                     .toString()
             }
+            calendar != null &&
+                lastSemverInCurrentBranch.isOutside(calendar, versionTagsInCurrentBranch) -> {
+                calendarVersion(calendar, stagePropertySanitized, incStage)
+            }
             stagePropertySanitized.equals(Stage.Final(), ignoreCase = true) -> {
                 when (scopeProperty) {
                     "${Scope.Major}" -> "${lastSemverInCurrentBranch.inc(Increase.Major, "")}"
@@ -120,6 +126,27 @@ internal fun calculatedVersion(
         }
 
     return calculatedVersion
+}
+
+private fun GradleVersion.isOutside(calendar: YearMonth, versionTags: List<String>): Boolean =
+    versionTags.isEmpty() || major != calendar.year || minor != calendar.monthValue
+
+private fun calendarVersion(calendar: YearMonth, stage: String?, incStage: String): String {
+    val isFinal: Boolean = stage.equals(Stage.Final(), ignoreCase = true)
+    val stageName: String? = incStage.takeUnless { isFinal || incStage.isEmpty() }
+    val isSnapshot: Boolean = stageName.equals("SNAPSHOT", ignoreCase = true)
+    val version =
+        GradleVersion(
+            major = calendar.year,
+            minor = calendar.monthValue,
+            patch = 0,
+            stageName = stageName,
+            stageNum = stageName?.let { if (isSnapshot) null else 1 },
+            commits = null,
+            hash = null,
+            metadata = null,
+        )
+    return "$version"
 }
 
 internal fun calculateAdditionalVersionData(

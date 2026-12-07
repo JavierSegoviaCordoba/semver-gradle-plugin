@@ -18,6 +18,7 @@ import com.javiersc.semver.project.gradle.plugin.internal.stageProperty
 import com.javiersc.semver.project.gradle.plugin.internal.tagPrefixProperty
 import com.javiersc.semver.project.gradle.plugin.versionExtension
 import java.io.File
+import java.time.YearMonth
 import javax.inject.Inject
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
@@ -45,12 +46,23 @@ constructor(private val execOperations: ExecOperations) :
                         maxCount = commitsMaxCount.get(),
                     )
 
-                val lastSemver: GradleVersion =
-                    repository.lastVersionInCurrentBranch(projectTagPrefix.get())
                 val lastVersionInCurrentBranch: List<String> =
                     repository
                         .versionsInCurrentBranch(projectTagPrefix.get())
                         .map(GradleVersion::toString)
+
+                val calendar: YearMonth? =
+                    if (scheme.get() == VersionScheme.Calver) repository.headCommitYearMonth
+                    else null
+
+                val lastVersion: GradleVersion =
+                    repository.lastVersionInCurrentBranch(projectTagPrefix.get())
+                val lastSemver: GradleVersion =
+                    if (calendar != null && lastVersionInCurrentBranch.isEmpty()) {
+                        calendar.initialVersion
+                    } else {
+                        lastVersion
+                    }
 
                 val lastVersionCommitInCurrentBranch: String? =
                     repository.lastVersionCommitInCurrentBranch(projectTagPrefix.get())?.hash
@@ -74,6 +86,7 @@ constructor(private val execOperations: ExecOperations) :
                             repository.commitsInCurrentBranch.map(GitRef.Commit::hash),
                         headCommit = repository.headCommit.commit.hash,
                         lastVersionCommitInCurrentBranch = lastVersionCommitInCurrentBranch,
+                        calendar = calendar,
                     )
 
                 val gradleVersion = GradleVersion(version)
@@ -89,6 +102,7 @@ constructor(private val execOperations: ExecOperations) :
         }
 
     internal interface Params : ValueSourceParameters {
+        val scheme: Property<VersionScheme>
         val versionMapper: Property<VersionMapper>
         val gitDir: DirectoryProperty
         val commitsMaxCount: Property<Int>
@@ -107,6 +121,7 @@ constructor(private val execOperations: ExecOperations) :
                 val parameters: Params = valueSourceSpec.parameters
                 val extension: VersionExtension = project.versionExtension(scheme)
 
+                parameters.scheme.set(scheme)
                 parameters.versionMapper.set(extension.versionMapper)
                 parameters.gitDir.set(extension.gitDir)
                 val commitsMaxCount: Int =
@@ -115,12 +130,24 @@ constructor(private val execOperations: ExecOperations) :
                 parameters.projectTagPrefix.set(project.projectTagPrefix(scheme).get())
                 parameters.tagPrefixProperty.set(project.tagPrefixProperty(scheme).get())
                 parameters.stageProperty.set(project.stageProperty(scheme).orNull)
-                parameters.scopeProperty.set(project.scopeProperty.orNull)
+                if (scheme == VersionScheme.Semver) {
+                    parameters.scopeProperty.set(project.scopeProperty.orNull)
+                }
                 parameters.creatingSemverTag.set(project.isCreatingTag(scheme))
                 parameters.checkClean.set(project.checkCleanProperty(scheme).get())
             }
     }
 }
+
+private val YearMonth.initialVersion: GradleVersion
+    get() =
+        GradleVersion(
+            major = year,
+            minor = monthValue,
+            patch = 0,
+            stageName = null,
+            stageNum = null,
+        )
 
 private fun Project.isCreatingTag(scheme: VersionScheme): Boolean =
     gradle.startParameter.taskNames.any { taskName: String ->

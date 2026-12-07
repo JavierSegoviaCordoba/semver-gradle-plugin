@@ -35,7 +35,7 @@ internal fun Project.configureVersionScheme(scheme: VersionScheme, types: Versio
 
     if (versionExtension(scheme).isEnabled.get()) {
         val gitTagBuildService: Provider<GitBuildService> = GitBuildService.register(this, scheme)
-        checkScopeCorrectness()
+        if (scheme == VersionScheme.Semver) checkScopeCorrectness()
         configureVersion(scheme)
         registerPrintVersionTask(scheme, types.printTask)
         registerWriteVersionTask(scheme, types.writeTask)

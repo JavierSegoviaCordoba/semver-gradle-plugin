@@ -1,3 +1,18 @@
+public abstract class com/javiersc/semver/project/gradle/plugin/CalverExtension : com/javiersc/semver/project/gradle/plugin/VersionExtension {
+	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/CalverExtension$Companion;
+	public static final field ExtensionName Ljava/lang/String;
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;Lorg/gradle/api/provider/ProviderFactory;)V
+}
+
+public final class com/javiersc/semver/project/gradle/plugin/CalverExtension$Companion {
+}
+
+public final class com/javiersc/semver/project/gradle/plugin/CalverProjectPlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
 public final class com/javiersc/semver/project/gradle/plugin/Commit {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/util/List;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -95,6 +110,15 @@ public abstract class com/javiersc/semver/project/gradle/plugin/services/GitBuil
 	public fun close ()V
 }
 
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/CreateCalverTagTask : com/javiersc/semver/project/gradle/plugin/tasks/CreateVersionTagTask {
+	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/CreateCalverTagTask$Companion;
+	public static final field NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/javiersc/semver/project/gradle/plugin/tasks/CreateCalverTagTask$Companion {
+}
+
 public abstract class com/javiersc/semver/project/gradle/plugin/tasks/CreateSemverTagTask : com/javiersc/semver/project/gradle/plugin/tasks/CreateVersionTagTask {
 	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/CreateSemverTagTask$Companion;
 	public static final field NAME Ljava/lang/String;
@@ -106,6 +130,15 @@ public final class com/javiersc/semver/project/gradle/plugin/tasks/CreateSemverT
 
 public abstract class com/javiersc/semver/project/gradle/plugin/tasks/CreateVersionTagTask : org/gradle/api/DefaultTask {
 	public final fun run ()V
+}
+
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PrintCalverTask : com/javiersc/semver/project/gradle/plugin/tasks/PrintVersionTask {
+	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/PrintCalverTask$Companion;
+	public static final field NAME Ljava/lang/String;
+	public fun <init> (ZLjava/lang/String;Lorg/gradle/api/model/ObjectFactory;)V
+}
+
+public final class com/javiersc/semver/project/gradle/plugin/tasks/PrintCalverTask$Companion {
 }
 
 public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PrintSemverTask : com/javiersc/semver/project/gradle/plugin/tasks/PrintVersionTask {
@@ -131,6 +164,15 @@ public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PrintVersi
 	public final fun run ()V
 }
 
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PushCalverTagTask : com/javiersc/semver/project/gradle/plugin/tasks/PushVersionTagTask {
+	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/PushCalverTagTask$Companion;
+	public static final field NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/javiersc/semver/project/gradle/plugin/tasks/PushCalverTagTask$Companion {
+}
+
 public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PushSemverTagTask : com/javiersc/semver/project/gradle/plugin/tasks/PushVersionTagTask {
 	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/PushSemverTagTask$Companion;
 	public static final field NAME Ljava/lang/String;
@@ -142,6 +184,16 @@ public final class com/javiersc/semver/project/gradle/plugin/tasks/PushSemverTag
 
 public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PushVersionTagTask : org/gradle/api/DefaultTask {
 	public final fun run ()V
+}
+
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/WriteCalverTask : com/javiersc/semver/project/gradle/plugin/tasks/WriteVersionTask {
+	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/WriteCalverTask$Companion;
+	public static final field NAME Ljava/lang/String;
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;Lorg/gradle/api/file/ProjectLayout;)V
+	public final fun getCalverFile ()Lorg/gradle/api/file/RegularFileProperty;
+}
+
+public final class com/javiersc/semver/project/gradle/plugin/tasks/WriteCalverTask$Companion {
 }
 
 public abstract class com/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTask : com/javiersc/semver/project/gradle/plugin/tasks/WriteVersionTask {

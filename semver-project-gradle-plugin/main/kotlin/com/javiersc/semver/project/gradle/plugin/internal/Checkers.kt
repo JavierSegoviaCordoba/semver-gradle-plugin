@@ -3,8 +3,8 @@ package com.javiersc.semver.project.gradle.plugin.internal
 import com.javiersc.gradle.version.GradleVersion
 import org.gradle.api.Project
 
-internal fun Project.checkScopeCorrectness() {
-    val scope = scopeProperty.orNull
+internal fun Project.checkScopeCorrectness(scheme: VersionScheme) {
+    val scope = scopeProperty(scheme).orNull
     check(scope in Scope.entries.map(Scope::toString) || scope.isNullOrBlank()) {
         "`scope` value must be one of ${Scope.entries.map(Scope::toString)} or empty"
     }

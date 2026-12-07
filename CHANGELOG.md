@@ -8,6 +8,7 @@
 
 - Minimum required Java version to 17
 - Git CLI is used instead of JGit, if `git` is not available in the `PATH`, a warning is shown and the version is `[undefined]`
+- The extensions and tasks extend `VersionExtension`, `VersionSettingsExtension`, `PrintVersionTask`, `WriteVersionTask`, `CreateVersionTagTask` and `PushVersionTagTask`, and `WriteSemverTask.semverFile` is renamed to `versionFile`
 
 ### Deprecated
 

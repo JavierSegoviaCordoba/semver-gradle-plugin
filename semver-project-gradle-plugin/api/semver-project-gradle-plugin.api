@@ -17,16 +17,10 @@ public final class com/javiersc/semver/project/gradle/plugin/Commit {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract class com/javiersc/semver/project/gradle/plugin/SemverExtension {
+public abstract class com/javiersc/semver/project/gradle/plugin/SemverExtension : com/javiersc/semver/project/gradle/plugin/VersionExtension {
 	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/SemverExtension$Companion;
 	public static final field ExtensionName Ljava/lang/String;
 	public fun <init> (Lorg/gradle/api/model/ObjectFactory;Lorg/gradle/api/provider/ProviderFactory;)V
-	public final fun getCommits ()Lorg/gradle/api/provider/Provider;
-	public final fun getCommitsMaxCount ()Lorg/gradle/api/provider/Property;
-	public abstract fun getGitDir ()Lorg/gradle/api/file/DirectoryProperty;
-	public final fun getTagPrefix ()Lorg/gradle/api/provider/Property;
-	public final fun isEnabled ()Lorg/gradle/api/provider/Property;
-	public final fun mapVersion (Lcom/javiersc/semver/project/gradle/plugin/VersionMapper;)V
 }
 
 public final class com/javiersc/semver/project/gradle/plugin/SemverExtension$Companion {
@@ -49,6 +43,15 @@ public final class com/javiersc/semver/project/gradle/plugin/Tag {
 	public final fun getRefName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/javiersc/semver/project/gradle/plugin/VersionExtension {
+	public final fun getCommits ()Lorg/gradle/api/provider/Provider;
+	public final fun getCommitsMaxCount ()Lorg/gradle/api/provider/Property;
+	public abstract fun getGitDir ()Lorg/gradle/api/file/DirectoryProperty;
+	public final fun getTagPrefix ()Lorg/gradle/api/provider/Property;
+	public final fun isEnabled ()Lorg/gradle/api/provider/Property;
+	public final fun mapVersion (Lcom/javiersc/semver/project/gradle/plugin/VersionMapper;)V
 }
 
 public abstract interface class com/javiersc/semver/project/gradle/plugin/VersionMapper : java/io/Serializable {
@@ -92,20 +95,29 @@ public abstract class com/javiersc/semver/project/gradle/plugin/services/GitBuil
 	public fun close ()V
 }
 
-public abstract class com/javiersc/semver/project/gradle/plugin/tasks/CreateSemverTagTask : org/gradle/api/DefaultTask {
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/CreateSemverTagTask : com/javiersc/semver/project/gradle/plugin/tasks/CreateVersionTagTask {
 	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/CreateSemverTagTask$Companion;
 	public static final field NAME Ljava/lang/String;
 	public fun <init> ()V
-	public final fun run ()V
 }
 
 public final class com/javiersc/semver/project/gradle/plugin/tasks/CreateSemverTagTask$Companion {
 }
 
-public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PrintSemverTask : org/gradle/api/DefaultTask {
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/CreateVersionTagTask : org/gradle/api/DefaultTask {
+	public final fun run ()V
+}
+
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PrintSemverTask : com/javiersc/semver/project/gradle/plugin/tasks/PrintVersionTask {
 	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/PrintSemverTask$Companion;
 	public static final field NAME Ljava/lang/String;
 	public fun <init> (ZLjava/lang/String;Lorg/gradle/api/model/ObjectFactory;)V
+}
+
+public final class com/javiersc/semver/project/gradle/plugin/tasks/PrintSemverTask$Companion {
+}
+
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PrintVersionTask : org/gradle/api/DefaultTask {
 	public final fun getGithubEnv ()Lorg/gradle/api/provider/Property;
 	public final fun getGithubEnvTag ()Lorg/gradle/api/provider/Property;
 	public final fun getGithubEnvVersion ()Lorg/gradle/api/provider/Property;
@@ -119,29 +131,32 @@ public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PrintSemve
 	public final fun run ()V
 }
 
-public final class com/javiersc/semver/project/gradle/plugin/tasks/PrintSemverTask$Companion {
-}
-
-public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PushSemverTagTask : org/gradle/api/DefaultTask {
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PushSemverTagTask : com/javiersc/semver/project/gradle/plugin/tasks/PushVersionTagTask {
 	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/PushSemverTagTask$Companion;
 	public static final field NAME Ljava/lang/String;
 	public fun <init> ()V
-	public final fun run ()V
 }
 
 public final class com/javiersc/semver/project/gradle/plugin/tasks/PushSemverTagTask$Companion {
 }
 
-public abstract class com/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTask : org/gradle/api/DefaultTask {
-	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTask$Companion;
-	public static final field NAME Ljava/lang/String;
-	public fun <init> (Lorg/gradle/api/model/ObjectFactory;Lorg/gradle/api/file/ProjectLayout;)V
-	public final fun getSemverFile ()Lorg/gradle/api/file/RegularFileProperty;
-	public abstract fun getTagPrefix ()Lorg/gradle/api/provider/Property;
-	public abstract fun getVersion ()Lorg/gradle/api/provider/Property;
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/PushVersionTagTask : org/gradle/api/DefaultTask {
 	public final fun run ()V
 }
 
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTask : com/javiersc/semver/project/gradle/plugin/tasks/WriteVersionTask {
+	public static final field Companion Lcom/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTask$Companion;
+	public static final field NAME Ljava/lang/String;
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;Lorg/gradle/api/file/ProjectLayout;)V
+}
+
 public final class com/javiersc/semver/project/gradle/plugin/tasks/WriteSemverTask$Companion {
+}
+
+public abstract class com/javiersc/semver/project/gradle/plugin/tasks/WriteVersionTask : org/gradle/api/DefaultTask {
+	public abstract fun getTagPrefix ()Lorg/gradle/api/provider/Property;
+	public abstract fun getVersion ()Lorg/gradle/api/provider/Property;
+	public final fun getVersionFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun run ()V
 }
 

@@ -1,11 +1,12 @@
 package com.javiersc.semver.project.gradle.plugin.services
 
+import com.javiersc.semver.project.gradle.plugin.internal.VersionScheme
 import com.javiersc.semver.project.gradle.plugin.internal.git.GitCliClient
 import com.javiersc.semver.project.gradle.plugin.internal.git.GitClient
 import com.javiersc.semver.project.gradle.plugin.internal.git.withGit
 import com.javiersc.semver.project.gradle.plugin.internal.remoteProperty
 import com.javiersc.semver.project.gradle.plugin.internal.semverMessage
-import com.javiersc.semver.project.gradle.plugin.semverExtension
+import com.javiersc.semver.project.gradle.plugin.versionExtension
 import java.io.File
 import javax.inject.Inject
 import org.gradle.api.Project
@@ -29,11 +30,14 @@ constructor(private val execOperations: ExecOperations) :
             if (tagPrefixProperty !in createdTagPrefixes && projectTagPrefix == tagPrefixProperty) {
                 createdTagPrefixes.add(tagPrefixProperty)
 
-                check(client.isClean) { "A semver tag can't be created if the repo is not clean" }
+                val schemeId: String = parameters.schemeId.get()
+                check(client.isClean) {
+                    "A $schemeId tag can't be created if the repo is not clean"
+                }
 
-                val semverWithTagPrefix: String = "$projectTagPrefix$version"
-                client.createTag(semverWithTagPrefix)
-                semverMessage("Created new semver tag: $semverWithTagPrefix")
+                val versionWithTagPrefix: String = "$projectTagPrefix$version"
+                client.createTag(versionWithTagPrefix)
+                semverMessage("Created new $schemeId tag: $versionWithTagPrefix")
             }
         }
     }
@@ -73,6 +77,7 @@ constructor(private val execOperations: ExecOperations) :
     }
 
     internal interface Params : BuildServiceParameters {
+        val schemeId: Property<String>
         val gitDir: DirectoryProperty
         val remoteProperty: Property<String>
     }
@@ -83,13 +88,14 @@ constructor(private val execOperations: ExecOperations) :
 
     internal companion object {
 
-        internal fun register(project: Project): Provider<GitBuildService> =
+        internal fun register(project: Project, scheme: VersionScheme): Provider<GitBuildService> =
             project.gradle.sharedServices.registerIfAbsent(
-                "gitTagBuildService",
+                "${scheme.id}GitTagBuildService",
                 GitBuildService::class,
             ) { buildService ->
-                buildService.parameters.gitDir.set(project.semverExtension.gitDir)
-                buildService.parameters.remoteProperty.set(project.remoteProperty)
+                buildService.parameters.schemeId.set(scheme.id)
+                buildService.parameters.gitDir.set(project.versionExtension(scheme).gitDir)
+                buildService.parameters.remoteProperty.set(project.remoteProperty(scheme))
 
                 buildService.maxParallelUsages.set(1)
             }

@@ -6,34 +6,68 @@ import org.gradle.api.provider.Provider
 
 internal const val DefaultTagPrefix = ""
 
-internal val Project.projectTagPrefixProperty: Provider<String>
-    get() = getSemverProperty(SemverProperty.ProjectTagPrefix)
+internal fun Project.projectTagPrefixProperty(scheme: VersionScheme): Provider<String> =
+    getSemverProperty(
+        when (scheme) {
+            VersionScheme.Semver -> SemverProperty.ProjectTagPrefix
+        }
+    )
 
-internal val Project.tagPrefixProperty: Provider<String>
-    get() = providers.provider {
-        getSemverProperty(SemverProperty.TagPrefix).orNull ?: DefaultTagPrefix
+internal fun Project.tagPrefixProperty(scheme: VersionScheme): Provider<String> =
+    providers.provider {
+        getSemverProperty(
+                when (scheme) {
+                    VersionScheme.Semver -> SemverProperty.TagPrefix
+                }
+            )
+            .orNull ?: DefaultTagPrefix
     }
 
-internal val Project.stageProperty: Provider<String>
-    get() = getSemverProperty(SemverProperty.Stage)
+internal fun Project.stageProperty(scheme: VersionScheme): Provider<String> =
+    getSemverProperty(
+        when (scheme) {
+            VersionScheme.Semver -> SemverProperty.Stage
+        }
+    )
 
 internal val Project.scopeProperty: Provider<String>
     get() = getSemverProperty(SemverProperty.Scope)
 
-internal val Project.remoteProperty: Provider<String>
-    get() = getSemverProperty(SemverProperty.Remote)
+internal fun Project.remoteProperty(scheme: VersionScheme): Provider<String> =
+    getSemverProperty(
+        when (scheme) {
+            VersionScheme.Semver -> SemverProperty.Remote
+        }
+    )
 
-internal val Project.checkCleanProperty: Provider<Boolean>
-    get() = providers.provider {
-        getSemverProperty(SemverProperty.CheckClean).orNull?.toBoolean() ?: true
+internal fun Project.checkCleanProperty(scheme: VersionScheme): Provider<Boolean> =
+    providers.provider {
+        getSemverProperty(
+                when (scheme) {
+                    VersionScheme.Semver -> SemverProperty.CheckClean
+                }
+            )
+            .orNull
+            ?.toBoolean() ?: true
     }
 
-internal val Project.commitsMaxCount: Provider<Int>
-    get() = getSemverProperty(SemverProperty.CommitsMaxCount).map(String::toInt)
+internal fun Project.commitsMaxCount(scheme: VersionScheme): Provider<Int> =
+    getSemverProperty(
+            when (scheme) {
+                VersionScheme.Semver -> SemverProperty.CommitsMaxCount
+            }
+        )
+        .map(String::toInt)
 
-internal val Project.logOnlyOnRootProject: Provider<Boolean>
-    get() = providers.provider {
-        getSemverProperty(SemverProperty.LogOnlyOnRootProject).orNull?.toBoolean() ?: false
+internal fun Project.logOnlyOnRootProject(scheme: VersionScheme): Provider<Boolean> =
+    providers.provider {
+        getSemverProperty(
+                when (scheme) {
+                    VersionScheme.Semver -> SemverProperty.LogOnlyOnRootProject
+                }
+            )
+            .orNull
+            ?.toBoolean() ?: false
     }
 
 internal enum class SemverProperty(val key: String) {

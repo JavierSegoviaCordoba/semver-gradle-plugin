@@ -1,8 +1,9 @@
 package com.javiersc.semver.project.gradle.plugin.internal
 
-import com.javiersc.semver.project.gradle.plugin.semverExtension
+import com.javiersc.semver.project.gradle.plugin.versionExtension
 import org.gradle.api.Project
 import org.gradle.api.provider.Provider
 
-internal val Project.projectTagPrefix: Provider<String>
-    get() = provider { projectTagPrefixProperty.orNull ?: semverExtension.tagPrefix.get() }
+internal fun Project.projectTagPrefix(scheme: VersionScheme): Provider<String> = provider {
+    projectTagPrefixProperty(scheme).orNull ?: versionExtension(scheme).tagPrefix.get()
+}

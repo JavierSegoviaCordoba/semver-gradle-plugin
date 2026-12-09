@@ -1,8 +1,9 @@
 package com.javiersc.semver.project.gradle.plugin.valuesources
 
 import com.javiersc.gradle.version.GradleVersion
-import com.javiersc.semver.project.gradle.plugin.SemverExtension
+import com.javiersc.semver.project.gradle.plugin.VersionExtension
 import com.javiersc.semver.project.gradle.plugin.VersionMapper
+import com.javiersc.semver.project.gradle.plugin.internal.VersionScheme
 import com.javiersc.semver.project.gradle.plugin.internal.calculatedVersion
 import com.javiersc.semver.project.gradle.plugin.internal.checkCleanProperty
 import com.javiersc.semver.project.gradle.plugin.internal.checkVersionIsHigherOrSame
@@ -15,9 +16,7 @@ import com.javiersc.semver.project.gradle.plugin.internal.projectTagPrefix
 import com.javiersc.semver.project.gradle.plugin.internal.scopeProperty
 import com.javiersc.semver.project.gradle.plugin.internal.stageProperty
 import com.javiersc.semver.project.gradle.plugin.internal.tagPrefixProperty
-import com.javiersc.semver.project.gradle.plugin.semverExtension
-import com.javiersc.semver.project.gradle.plugin.tasks.CreateSemverTagTask
-import com.javiersc.semver.project.gradle.plugin.tasks.PushSemverTagTask
+import com.javiersc.semver.project.gradle.plugin.versionExtension
 import java.io.File
 import javax.inject.Inject
 import org.gradle.api.Project
@@ -103,28 +102,27 @@ constructor(private val execOperations: ExecOperations) :
 
     companion object {
 
-        fun register(project: Project): Provider<String> =
+        fun register(project: Project, scheme: VersionScheme): Provider<String> =
             project.providers.of(VersionValueSource::class) { valueSourceSpec ->
                 val parameters: Params = valueSourceSpec.parameters
-                val semverExtension: SemverExtension = project.semverExtension
+                val extension: VersionExtension = project.versionExtension(scheme)
 
-                parameters.versionMapper.set(semverExtension.versionMapper)
-                parameters.gitDir.set(semverExtension.gitDir)
+                parameters.versionMapper.set(extension.versionMapper)
+                parameters.gitDir.set(extension.gitDir)
                 val commitsMaxCount: Int =
-                    project.commitsMaxCount.orNull ?: semverExtension.commitsMaxCount.get()
+                    project.commitsMaxCount(scheme).orNull ?: extension.commitsMaxCount.get()
                 parameters.commitsMaxCount.set(commitsMaxCount)
-                parameters.projectTagPrefix.set(project.projectTagPrefix.get())
-                parameters.tagPrefixProperty.set(project.tagPrefixProperty.get())
-                parameters.stageProperty.set(project.stageProperty.orNull)
+                parameters.projectTagPrefix.set(project.projectTagPrefix(scheme).get())
+                parameters.tagPrefixProperty.set(project.tagPrefixProperty(scheme).get())
+                parameters.stageProperty.set(project.stageProperty(scheme).orNull)
                 parameters.scopeProperty.set(project.scopeProperty.orNull)
-                parameters.creatingSemverTag.set(project.isCreatingSemverTag)
-                parameters.checkClean.set(project.checkCleanProperty.get())
+                parameters.creatingSemverTag.set(project.isCreatingTag(scheme))
+                parameters.checkClean.set(project.checkCleanProperty(scheme).get())
             }
     }
 }
 
-private val Project.isCreatingSemverTag: Boolean
-    get() =
-        gradle.startParameter.taskNames.any { taskName: String ->
-            taskName == CreateSemverTagTask.NAME || taskName == PushSemverTagTask.NAME
-        }
+private fun Project.isCreatingTag(scheme: VersionScheme): Boolean =
+    gradle.startParameter.taskNames.any { taskName: String ->
+        taskName == scheme.createTagTaskName || taskName == scheme.pushTagTaskName
+    }

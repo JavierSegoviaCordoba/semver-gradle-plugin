@@ -2,26 +2,17 @@
 
 package com.javiersc.semver.settings.gradle.plugin
 
-import com.javiersc.semver.project.gradle.plugin.SemverExtension
+import com.javiersc.semver.project.gradle.plugin.internal.VersionScheme
 import org.gradle.api.Plugin
 import org.gradle.api.initialization.Settings
-import org.gradle.kotlin.dsl.configure
 
 public class SemverSettingsPlugin : Plugin<Settings> {
 
     override fun apply(target: Settings) {
-        val semver: SemverSettingsExtension = SemverSettingsExtension.register(target)
-        target.gradle.beforeProject { project ->
-            project.pluginManager.apply("com.javiersc.semver")
-            project.pluginManager.withPlugin("com.javiersc.semver") {
-                project.configure<SemverExtension> {
-                    this.isEnabled.set(semver.isEnabled)
-                    this.gitDir.set(semver.gitDir)
-                    this.commitsMaxCount.set(semver.commitsMaxCount)
-                    this.tagPrefix.set(semver.tagPrefix)
-                    this.versionMapper.set(semver.versionMapper)
-                }
-            }
-        }
+        target.configureVersionScheme(
+            scheme = VersionScheme.Semver,
+            type = SemverSettingsExtension::class,
+            pluginId = "com.javiersc.semver",
+        )
     }
 }

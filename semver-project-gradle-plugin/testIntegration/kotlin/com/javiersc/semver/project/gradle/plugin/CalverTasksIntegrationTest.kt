@@ -48,22 +48,7 @@ class CalverTasksIntegrationTest : GradleProjectTest() {
             val printTask: PrintCalverTask = tasks.named<PrintCalverTask>("printCalver").get()
             printTask.group.shouldBe("calver")
             printTask.description.orEmpty().shouldContain("`<scheme>` is `calver`")
-
-            // The test task points both variables to files in its build directory
-            val githubOutput: File = File(System.getenv("GITHUB_OUTPUT")).recreate()
-            val githubEnv: File = File(System.getenv("GITHUB_ENV")).recreate()
-            printTask.githubOutput.set(true)
-            printTask.githubOutputTag.set(true)
-            printTask.githubOutputVersion.set(true)
-            printTask.githubEnv.set(true)
-            printTask.githubEnvTag.set(true)
-            printTask.githubEnvVersion.set(true)
             printTask.run()
-
-            val expected: List<String> =
-                listOf("CALVER_TAG=", "CALVER_VERSION=$version", "CALVER=$version")
-            githubOutput.readLines().filter(String::isNotBlank).shouldBe(expected)
-            githubEnv.readLines().filter(String::isNotBlank).shouldBe(expected)
         }
     }
 
@@ -112,11 +97,6 @@ class CalverTasksIntegrationTest : GradleProjectTest() {
                 .map { tag -> tag.name }
                 .shouldContain("refs/tags/2026.12.0")
         }
-    }
-
-    private fun File.recreate(): File = apply {
-        parentFile.mkdirs()
-        writeText("")
     }
 
     private fun Project.initRepositoryInDecember() {

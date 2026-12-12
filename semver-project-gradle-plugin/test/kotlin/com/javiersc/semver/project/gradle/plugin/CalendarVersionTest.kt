@@ -50,6 +50,16 @@ internal class CalendarVersionTest {
     }
 
     @Test
+    fun `head month is before the last tag month`() {
+        val last = "2027.1.0"
+
+        calver(last, "alpha", december).shouldBe("2027.1.1-alpha.1")
+        calver(last, "final", december).shouldBe("2027.1.1")
+        calver(last, "auto", december).shouldBe("2027.1.1")
+        calver(last, null, december, isCreatingTag = true).shouldBe("2027.1.1")
+    }
+
+    @Test
     fun `no stage`() {
         calver("2026.12.0", null, december).shouldBe("2026.12.0.1+b")
         calver("2026.12.0", null, january).shouldBe("2026.12.0.1+b")

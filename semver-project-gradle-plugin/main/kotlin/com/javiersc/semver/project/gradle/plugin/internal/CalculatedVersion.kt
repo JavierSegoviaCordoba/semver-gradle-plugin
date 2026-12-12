@@ -85,7 +85,7 @@ internal fun calculatedVersion(
                     .toString()
             }
             calendar != null &&
-                lastSemverInCurrentBranch.isOutside(calendar, versionTagsInCurrentBranch) -> {
+                lastSemverInCurrentBranch.isBeforeMonth(calendar, versionTagsInCurrentBranch) -> {
                 calendarVersion(calendar, stagePropertySanitized, incStage)
             }
             stagePropertySanitized.equals(Stage.Final(), ignoreCase = true) -> {
@@ -128,8 +128,14 @@ internal fun calculatedVersion(
     return calculatedVersion
 }
 
-private fun GradleVersion.isOutside(calendar: YearMonth, versionTags: List<String>): Boolean =
-    versionTags.isEmpty() || major != calendar.year || minor != calendar.monthValue
+/**
+ * A HEAD commit with an earlier month than the last tag (a committer date set by hand or a wrong
+ * clock) keeps the last tag month, so the version never goes back.
+ */
+private fun GradleVersion.isBeforeMonth(calendar: YearMonth, versionTags: List<String>): Boolean =
+    versionTags.isEmpty() ||
+        major < calendar.year ||
+        (major == calendar.year && minor < calendar.monthValue)
 
 private fun calendarVersion(calendar: YearMonth, stage: String?, incStage: String): String {
     val isFinal: Boolean = stage.equals(Stage.Final(), ignoreCase = true)

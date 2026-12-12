@@ -6,6 +6,7 @@ import com.javiersc.semver.project.gradle.plugin.VersionExtension
 import com.javiersc.semver.project.gradle.plugin.VersionMapper
 import com.javiersc.semver.project.gradle.plugin.internal.DefaultTagPrefix
 import com.javiersc.semver.project.gradle.plugin.internal.VersionScheme
+import com.javiersc.semver.project.gradle.plugin.registerVersionExtensionDefaults
 import java.io.File
 import kotlin.reflect.KClass
 import org.gradle.api.file.DirectoryProperty
@@ -13,7 +14,6 @@ import org.gradle.api.initialization.Settings
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
-import org.gradle.kotlin.dsl.getByName
 import org.gradle.kotlin.dsl.property
 
 public abstract class VersionSettingsExtension internal constructor(objects: ObjectFactory) {
@@ -46,15 +46,13 @@ internal fun Settings.configureVersionScheme(
     settingsExtension.gitDir.fileProvider(gitDir)
 
     gradle.beforeProject { project ->
-        project.pluginManager.apply(pluginId)
-        project.pluginManager.withPlugin(pluginId) {
-            val extension: VersionExtension =
-                project.extensions.getByName<VersionExtension>(scheme.id)
+        project.registerVersionExtensionDefaults(scheme) { extension: VersionExtension ->
             extension.isEnabled.set(settingsExtension.isEnabled)
             extension.gitDir.set(settingsExtension.gitDir)
             extension.commitsMaxCount.set(settingsExtension.commitsMaxCount)
             extension.tagPrefix.set(settingsExtension.tagPrefix)
             extension.versionMapper.set(settingsExtension.versionMapper)
         }
+        project.pluginManager.apply(pluginId)
     }
 }

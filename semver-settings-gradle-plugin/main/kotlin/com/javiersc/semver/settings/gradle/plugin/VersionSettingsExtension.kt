@@ -47,11 +47,14 @@ internal fun Settings.configureVersionScheme(
 
     gradle.beforeProject { project ->
         project.pluginManager.apply(pluginId)
-        val extension: VersionExtension = project.extensions.getByName<VersionExtension>(scheme.id)
-        extension.isEnabled.set(settingsExtension.isEnabled)
-        extension.gitDir.set(settingsExtension.gitDir)
-        extension.commitsMaxCount.set(settingsExtension.commitsMaxCount)
-        extension.tagPrefix.set(settingsExtension.tagPrefix)
-        extension.versionMapper.set(settingsExtension.versionMapper)
+        project.pluginManager.withPlugin(pluginId) {
+            val extension: VersionExtension =
+                project.extensions.getByName<VersionExtension>(scheme.id)
+            extension.isEnabled.set(settingsExtension.isEnabled)
+            extension.gitDir.set(settingsExtension.gitDir)
+            extension.commitsMaxCount.set(settingsExtension.commitsMaxCount)
+            extension.tagPrefix.set(settingsExtension.tagPrefix)
+            extension.versionMapper.set(settingsExtension.versionMapper)
+        }
     }
 }

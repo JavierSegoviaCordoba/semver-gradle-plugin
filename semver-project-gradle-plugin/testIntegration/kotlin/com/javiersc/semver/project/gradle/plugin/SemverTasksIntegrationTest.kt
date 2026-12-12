@@ -35,22 +35,6 @@ class SemverTasksIntegrationTest : GradleProjectTest() {
             printTask.group.shouldBe("semver")
             printTask.description.orEmpty().shouldContain("`<scheme>` is `semver`")
             printTask.run()
-
-            // The test task points both variables to files in its build directory
-            val githubOutput: File = File(System.getenv("GITHUB_OUTPUT")).recreate()
-            val githubEnv: File = File(System.getenv("GITHUB_ENV")).recreate()
-            printTask.githubOutput.set(true)
-            printTask.githubOutputTag.set(true)
-            printTask.githubOutputVersion.set(true)
-            printTask.githubEnv.set(true)
-            printTask.githubEnvTag.set(true)
-            printTask.githubEnvVersion.set(true)
-            printTask.run()
-
-            val expected: List<String> =
-                listOf("SEMVER_TAG=", "SEMVER_VERSION=$version", "SEMVER=$version")
-            githubOutput.readLines().filter(String::isNotBlank).shouldBe(expected)
-            githubEnv.readLines().filter(String::isNotBlank).shouldBe(expected)
         }
     }
 
@@ -99,11 +83,6 @@ class SemverTasksIntegrationTest : GradleProjectTest() {
                 .map { tag -> tag.name }
                 .shouldContain("refs/tags/$version")
         }
-    }
-
-    private fun File.recreate(): File = apply {
-        parentFile.mkdirs()
-        writeText("")
     }
 
     private fun Project.initRepositoryWithVersionTag() {

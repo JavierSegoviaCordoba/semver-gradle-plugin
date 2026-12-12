@@ -25,6 +25,8 @@ constructor(private val execOperations: ExecOperations) :
 
     private val createdTagPrefixes: MutableSet<String> = mutableSetOf()
 
+    private val pushedTagPrefixes: MutableSet<String> = mutableSetOf()
+
     internal fun createTag(tagPrefixProperty: String, projectTagPrefix: String, version: String) {
         withGitClient { client: GitClient ->
             if (tagPrefixProperty !in createdTagPrefixes && projectTagPrefix == tagPrefixProperty) {
@@ -44,7 +46,10 @@ constructor(private val execOperations: ExecOperations) :
 
     internal fun pushTag(tagPrefixProperty: String, projectTagPrefix: String, version: String) {
         withGitClient { client: GitClient ->
-            if (tagPrefixProperty !in createdTagPrefixes && projectTagPrefix == tagPrefixProperty) {
+            if (tagPrefixProperty !in pushedTagPrefixes && projectTagPrefix == tagPrefixProperty) {
+                pushedTagPrefixes.add(tagPrefixProperty)
+
+                // It does nothing if the tag task already created it in this build
                 createTag(tagPrefixProperty, projectTagPrefix, version)
 
                 val remotes: List<String> = client.remotes

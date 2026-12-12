@@ -37,6 +37,8 @@ internal constructor(
 
     init {
         group = schemeId
+        description =
+            "Prints the $schemeId version. In the GitHub options, `<scheme>` is `$schemeId`."
     }
 
     @Input

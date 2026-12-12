@@ -17,7 +17,6 @@ import com.javiersc.semver.project.gradle.plugin.versionExtension
 import kotlin.reflect.KClass
 import org.gradle.api.Project
 import org.gradle.api.plugins.BasePlugin
-import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.apply
 
@@ -33,50 +32,26 @@ internal fun Project.configureVersionScheme(scheme: VersionScheme, types: Versio
     pluginManager.apply(BasePlugin::class)
 
     registerVersionExtension(scheme, types.extension)
-    val isEnabled: Property<Boolean> = versionExtension(scheme).isEnabled
 
-    val gitTagBuildService: Provider<GitBuildService> = GitBuildService.register(this, scheme)
-    checkScopeCorrectness()
-    configureVersion(scheme)
-    registerPrintVersionTask(scheme, types.printTask)
-    registerWriteVersionTask(scheme, types.writeTask)
-    registerCreateVersionTagTask(scheme, types.createTagTask, gitTagBuildService)
-    registerPushVersionTagTask(scheme, types.pushTagTask, gitTagBuildService)
-
-    // `isEnabled` is set after the plugin is applied, by the build script or the settings plugin
-    afterEvaluate { proj -> if (!isEnabled.get()) proj.disableVersionTasks(scheme) }
+    if (versionExtension(scheme).isEnabled.get()) {
+        val gitTagBuildService: Provider<GitBuildService> = GitBuildService.register(this, scheme)
+        checkScopeCorrectness()
+        configureVersion(scheme)
+        registerPrintVersionTask(scheme, types.printTask)
+        registerWriteVersionTask(scheme, types.writeTask)
+        registerCreateVersionTagTask(scheme, types.createTagTask, gitTagBuildService)
+        registerPushVersionTagTask(scheme, types.pushTagTask, gitTagBuildService)
+    }
 }
 
 private fun Project.configureVersion(scheme: VersionScheme) {
-    version = VersionProperty(versionIfEnabled(scheme))
+    val gradleVersionProvider: Provider<String> = VersionValueSource.register(this, scheme)
+    version = VersionProperty(gradleVersionProvider)
 
     // It is possible third party plugin breaks lazy configuration by calling `project.version`
     // too early, applying the calculated version in `afterEvaluate` fix it sometimes.
     afterEvaluate { proj ->
-        if (proj.versionExtension(scheme).isEnabled.get()) {
-            proj.version = VersionProperty(proj.versionIfEnabled(scheme))
-        }
-    }
-}
-
-/** The calculated version, or Gradle's default version if the scheme is disabled. */
-private fun Project.versionIfEnabled(scheme: VersionScheme): Provider<String> {
-    val calculatedVersion: Provider<String> = VersionValueSource.register(this, scheme)
-    val defaultVersion: Provider<String> = provider { Project.DEFAULT_VERSION }
-    return versionExtension(scheme).isEnabled.flatMap { isEnabled: Boolean ->
-        if (isEnabled) calculatedVersion else defaultVersion
-    }
-}
-
-private fun Project.disableVersionTasks(scheme: VersionScheme) {
-    val taskNames: List<String> =
-        listOf(
-            scheme.printTaskName,
-            scheme.writeTaskName,
-            scheme.createTagTaskName,
-            scheme.pushTagTaskName,
-        )
-    for (taskName in taskNames) {
-        tasks.named(taskName).configure { task -> task.enabled = false }
+        val gradleVersionProviderProj: Provider<String> = VersionValueSource.register(proj, scheme)
+        proj.version = VersionProperty(gradleVersionProviderProj)
     }
 }

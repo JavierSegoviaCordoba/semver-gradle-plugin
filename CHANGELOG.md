@@ -15,7 +15,6 @@
 ### Fixed
 
 - version calculation in linked git worktrees
-- `isEnabled.set(false)` in the settings or build script `semver` extension did not disable the plugin: now its tasks are skipped and the project keeps Gradle's default version
 - `pushSemverTag` did not push the tag when `createSemverTag` ran in the same build
 
 ### Removed

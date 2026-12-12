@@ -35,9 +35,6 @@ internal fun Project.configureVersionScheme(scheme: VersionScheme, types: Versio
     registerVersionExtension(scheme, types.extension)
     val isEnabled: Property<Boolean> = versionExtension(scheme).isEnabled
 
-    // `false` from the settings plugin is already known here, so nothing is configured
-    if (!isEnabled.get()) return
-
     val gitTagBuildService: Provider<GitBuildService> = GitBuildService.register(this, scheme)
     checkScopeCorrectness()
     configureVersion(scheme)
@@ -46,7 +43,7 @@ internal fun Project.configureVersionScheme(scheme: VersionScheme, types: Versio
     registerCreateVersionTagTask(scheme, types.createTagTask, gitTagBuildService)
     registerPushVersionTagTask(scheme, types.pushTagTask, gitTagBuildService)
 
-    // `false` from the build script is only known after it is evaluated
+    // `isEnabled` is set after the plugin is applied, by the build script or the settings plugin
     afterEvaluate { proj -> if (!isEnabled.get()) proj.disableVersionTasks(scheme) }
 }
 

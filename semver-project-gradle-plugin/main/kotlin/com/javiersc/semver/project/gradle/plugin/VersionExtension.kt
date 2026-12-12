@@ -5,11 +5,9 @@ import com.javiersc.semver.project.gradle.plugin.internal.VersionScheme
 import com.javiersc.semver.project.gradle.plugin.valuesources.CommitsValueSource
 import java.io.File
 import kotlin.reflect.KClass
-import org.gradle.api.Action
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.model.ObjectFactory
-import org.gradle.api.plugins.ExtraPropertiesExtension
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
@@ -51,35 +49,7 @@ internal fun Project.registerVersionExtension(
     val extension: VersionExtension = extensions.create(scheme.id, type.java)
     val gitDir: Provider<File> = provider { rootDir.resolve(".git") }
     extension.gitDir.fileProvider(gitDir)
-    applyVersionExtensionDefaults(scheme, extension)
 }
-
-/**
- * Registers the values this project's [VersionExtension] of [scheme] starts with, used by the
- * settings plugin before it applies the project plugin. They are applied as soon as the extension
- * is created, before the project plugin reads them (for example `isEnabled`). They are stored in
- * the project itself, so it works with Isolated Projects.
- */
-internal fun Project.registerVersionExtensionDefaults(
-    scheme: VersionScheme,
-    defaults: Action<VersionExtension>,
-) {
-    extensions.extraProperties.set(scheme.extensionDefaultsKey, defaults)
-}
-
-private fun Project.applyVersionExtensionDefaults(
-    scheme: VersionScheme,
-    extension: VersionExtension,
-) {
-    val extra: ExtraPropertiesExtension = extensions.extraProperties
-    if (!extra.has(scheme.extensionDefaultsKey)) return
-    @Suppress("UNCHECKED_CAST")
-    val defaults = extra.get(scheme.extensionDefaultsKey) as Action<VersionExtension>
-    defaults.execute(extension)
-}
-
-private val VersionScheme.extensionDefaultsKey: String
-    get() = "com.javiersc.semver.$id.extensionDefaults"
 
 internal fun Project.versionExtension(scheme: VersionScheme): VersionExtension =
     extensions.getByName<VersionExtension>(scheme.id)

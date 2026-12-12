@@ -539,6 +539,9 @@ Without a stage, the version is the last tag with the commits and the hash, as s
 example `2026.12.0.4+26f0484`. If there are no tags, the base version is the month of the HEAD
 commit, so the first `createCalverTag` creates, for example, `v2026.12.0`.
 
+`com.javiersc.semver` and `com.javiersc.calver` cannot be applied to the same project, the build
+fails if both are.
+
 ## License
 
 ```

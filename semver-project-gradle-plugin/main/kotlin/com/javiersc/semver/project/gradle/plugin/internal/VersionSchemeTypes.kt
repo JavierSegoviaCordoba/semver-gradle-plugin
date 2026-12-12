@@ -1,5 +1,7 @@
 package com.javiersc.semver.project.gradle.plugin.internal
 
+import com.javiersc.semver.project.gradle.plugin.CalverProjectPlugin
+import com.javiersc.semver.project.gradle.plugin.SemverProjectPlugin
 import com.javiersc.semver.project.gradle.plugin.VersionExtension
 import com.javiersc.semver.project.gradle.plugin.VersionProperty
 import com.javiersc.semver.project.gradle.plugin.registerVersionExtension
@@ -15,6 +17,8 @@ import com.javiersc.semver.project.gradle.plugin.tasks.registerWriteVersionTask
 import com.javiersc.semver.project.gradle.plugin.valuesources.VersionValueSource
 import com.javiersc.semver.project.gradle.plugin.versionExtension
 import kotlin.reflect.KClass
+import org.gradle.api.GradleException
+import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.BasePlugin
 import org.gradle.api.provider.Provider
@@ -29,6 +33,7 @@ internal class VersionSchemeTypes(
 )
 
 internal fun Project.configureVersionScheme(scheme: VersionScheme, types: VersionSchemeTypes) {
+    checkOnlyOneVersionScheme(scheme)
     pluginManager.apply(BasePlugin::class)
 
     registerVersionExtension(scheme, types.extension)
@@ -41,6 +46,29 @@ internal fun Project.configureVersionScheme(scheme: VersionScheme, types: Versio
         registerWriteVersionTask(scheme, types.writeTask)
         registerCreateVersionTagTask(scheme, types.createTagTask, gitTagBuildService)
         registerPushVersionTagTask(scheme, types.pushTagTask, gitTagBuildService)
+    }
+}
+
+/**
+ * Semver and Calver both set `project.version`, so with both applied the last one would win without
+ * notice. It fails whatever the order they are applied in.
+ */
+private fun Project.checkOnlyOneVersionScheme(scheme: VersionScheme) {
+    val other: VersionScheme =
+        when (scheme) {
+            VersionScheme.Semver -> VersionScheme.Calver
+            VersionScheme.Calver -> VersionScheme.Semver
+        }
+    val otherPlugin: Class<out Plugin<Project>> =
+        when (other) {
+            VersionScheme.Semver -> SemverProjectPlugin::class.java
+            VersionScheme.Calver -> CalverProjectPlugin::class.java
+        }
+    plugins.withType(otherPlugin).configureEach {
+        throw GradleException(
+            "${scheme.title} and ${other.title} cannot be applied to the same project " +
+                "('$path'), apply only one of them"
+        )
     }
 }
 

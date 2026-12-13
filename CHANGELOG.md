@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- The Gradle Plugin Portal tags, which can't contain spaces
+
 ### Removed
 
 ### Updated

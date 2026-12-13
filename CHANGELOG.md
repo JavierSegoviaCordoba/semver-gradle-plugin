@@ -4,6 +4,20 @@
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Fixed
+
+### Removed
+
+### Updated
+
+## [0.10.0] - 2026-12-13
+
+### Added
+
 - `com.javiersc.calver` plugin for calendar versioning, `<year>.<month>.<micro>[-<stage>.<num>]`, based on the HEAD commit committer date in UTC
 
 ### Changed
@@ -12,14 +26,10 @@
 - Git CLI is used instead of JGit, if `git` is not available in the `PATH`, a warning is shown and the version is `[undefined]`
 - The extensions and tasks extend `VersionExtension`, `VersionSettingsExtension`, `PrintVersionTask`, `WriteVersionTask`, `CreateVersionTagTask` and `PushVersionTagTask`
 
-### Deprecated
-
 ### Fixed
 
 - version calculation in linked git worktrees
 - `pushSemverTag` did not push the tag when `createSemverTag` ran in the same build
-
-### Removed
 
 ### Updated
 
@@ -165,7 +175,9 @@
 - `org.eclipse.jgit:org.eclipse.jgit -> 6.5.0.202303070854-r`
 - `com.javiersc.semver:semver-core -> 0.1.0-beta.13`
 
-[Unreleased]: https://github.com/JavierSegoviaCordoba/semver-gradle-plugin/compare/0.9.0...HEAD
+[Unreleased]: https://github.com/JavierSegoviaCordoba/semver-gradle-plugin/compare/0.10.0...HEAD
+
+[0.10.0]: https://github.com/JavierSegoviaCordoba/semver-gradle-plugin/compare/0.9.0...0.10.0
 
 [0.9.0]: https://github.com/JavierSegoviaCordoba/semver-gradle-plugin/compare/0.8.0...0.9.0
 

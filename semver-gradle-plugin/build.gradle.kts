@@ -34,10 +34,10 @@ hubdle {
                         tags.set(
                             listOf(
                                 "semver",
-                                "semantic versioning",
-                                "semantic version",
-                                "git tags",
-                                "git version",
+                                "semantic-versioning",
+                                "semantic-version",
+                                "git-tags",
+                                "git-version",
                             )
                         )
                     }
@@ -49,10 +49,10 @@ hubdle {
                         tags.set(
                             listOf(
                                 "calver",
-                                "calendar versioning",
-                                "calendar version",
-                                "git tags",
-                                "git version",
+                                "calendar-versioning",
+                                "calendar-version",
+                                "git-tags",
+                                "git-version",
                             )
                         )
                     }

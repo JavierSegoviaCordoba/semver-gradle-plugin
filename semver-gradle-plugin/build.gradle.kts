@@ -1,3 +1,10 @@
+import org.gradle.plugin.compatibility.compatibility
+
+// TODO: remove when Hubdle's `gradle { plugin { } }` applies it (JavierSegoviaCordoba/hubdle#1644)
+plugins { //
+    id("org.gradle.plugin-compatibility")
+}
+
 hubdle {
     config {
         analysis()
@@ -31,6 +38,12 @@ hubdle {
                         displayName = "Semver"
                         description = "Manage project versions automatically with git tags"
                         implementationClass = "com.javiersc.semver.gradle.plugin.SemverPlugin"
+                        compatibility {
+                            features {
+                                configurationCache = true
+                                isolatedProjects = true
+                            }
+                        }
                         tags.set(
                             listOf(
                                 "semver",
@@ -46,6 +59,12 @@ hubdle {
                         displayName = "Calver"
                         description = "Manage project versions automatically with git tags and the calendar"
                         implementationClass = "com.javiersc.semver.gradle.plugin.CalverPlugin"
+                        compatibility {
+                            features {
+                                configurationCache = true
+                                isolatedProjects = true
+                            }
+                        }
                         tags.set(
                             listOf(
                                 "calver",

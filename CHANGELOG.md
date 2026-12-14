@@ -4,6 +4,9 @@
 
 ### Added
 
+- The `com.javiersc.semver` and `com.javiersc.calver` plugins declare that they are compatible with
+  the configuration cache and Isolated Projects
+
 ### Changed
 
 ### Deprecated

@@ -1,7 +1,7 @@
 hubdle {
     config {
+        binaryCompatibilityValidator()
         analysis()
-        coverage()
         documentation { api() }
         explicitApi()
         publishing()
@@ -58,11 +58,6 @@ hubdle {
                     }
                 }
             }
-
-            pluginUnderTestDependencies(
-                hubdle.android.tools.build.gradle,
-                hubdle.jetbrains.kotlin.gradle.plugin,
-            )
         }
     }
 }

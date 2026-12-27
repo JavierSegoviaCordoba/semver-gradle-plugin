@@ -1,7 +1,7 @@
 hubdle {
     config {
+        binaryCompatibilityValidator()
         analysis()
-        coverage()
         documentation { //
             api()
         }
@@ -10,6 +10,9 @@ hubdle {
             experimentalCoroutinesApi()
         }
         publishing()
+    }
+    gradle { //
+        testKit()
     }
     kotlin {
         jvm {

@@ -1,6 +1,5 @@
 public final class com/javiersc/gradle/version/GradleVersion : java/lang/Comparable {
 	public static final field Companion Lcom/javiersc/gradle/version/GradleVersion$Companion;
-	public synthetic fun <init> (Ljava/lang/String;Lcom/javiersc/gradle/version/GradleVersion$CheckMode;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun compareTo (Lcom/javiersc/gradle/version/GradleVersion;)I
 	public synthetic fun compareTo (Ljava/lang/Object;)I
 	public final fun copy (IIILjava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lcom/javiersc/gradle/version/GradleVersion$CheckMode;)Lcom/javiersc/gradle/version/GradleVersion;
@@ -83,7 +82,6 @@ public final class com/javiersc/gradle/version/GradleVersion$Increase$Patch : co
 
 public final class com/javiersc/gradle/version/GradleVersion$Stage : java/lang/Comparable {
 	public static final field Companion Lcom/javiersc/gradle/version/GradleVersion$Stage$Companion;
-	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun compareTo (Lcom/javiersc/gradle/version/GradleVersion$Stage;)I
 	public synthetic fun compareTo (Ljava/lang/Object;)I
 	public fun equals (Ljava/lang/Object;)Z

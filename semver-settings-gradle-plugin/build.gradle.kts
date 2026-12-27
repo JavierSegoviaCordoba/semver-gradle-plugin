@@ -1,7 +1,9 @@
+import org.gradle.plugin.devel.tasks.PluginUnderTestMetadata
+
 hubdle {
     config {
+        binaryCompatibilityValidator()
         analysis()
-        coverage()
         documentation { //
             api()
         }
@@ -26,13 +28,13 @@ hubdle {
                 }
             }
 
-            testIntegration {
+            integrationTest {
                 dependencies { //
                     implementation(hubdle.eclipse.jgit)
                 }
             }
 
-            testFunctional {
+            functionalTest {
                 dependencies { //
                     implementation(hubdle.eclipse.jgit)
                 }
@@ -47,14 +49,19 @@ hubdle {
     }
 
     gradle {
-        plugin {
-            pluginUnderTestDependencies(
-                hubdle.android.tools.build.gradle,
-                hubdle.jetbrains.kotlin.gradle.plugin,
-                projects.semverGradlePlugin,
-                projects.semverProjectGradlePlugin,
-                projects.semverSettingsGradlePlugin,
-            )
-        }
+        plugin()
     }
+}
+
+// TODO: Remove when the Gradle TestKit plugin doesn't create a cycle between the
+//  `installForFunctionalTest` tasks, its functional tests apply the plugins of
+//  `semver-gradle-plugin`, which depends on this project
+val pluginUnderTestClasspath: Configuration by configurations.creating
+
+dependencies { //
+    pluginUnderTestClasspath(projects.semverGradlePlugin)
+}
+
+tasks.withType<PluginUnderTestMetadata>().configureEach { //
+    pluginClasspath.from(pluginUnderTestClasspath)
 }

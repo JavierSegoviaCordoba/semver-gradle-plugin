@@ -19,3 +19,7 @@ pluginManagement {
 plugins {
     id("com.javiersc.hubdle")
 }
+
+hubdleSettings { //
+    coverage()
+}

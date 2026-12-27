@@ -39,7 +39,7 @@ plugins {
 ### Examples
 
 Check [documented examples](.docs/docs/examples)
-or [test examples](semver-project-gradle-plugin/testFunctional/resources/examples) to understand
+or [test examples](semver-project-gradle-plugin/functionalTest/resources/examples) to understand
 easily how it works.
 
 ### Usage

@@ -1,0 +1,34 @@
+package com.javiersc.semver.declarative.dsl
+
+/// The checks of a text. All the checks that are written must match.
+trait TextMatch {
+  equalTo: String?
+  contains: String?
+  startsWith: String?
+  endsWith: String?
+  /// A regular expression that matches the whole text.
+  matches: String?
+}
+
+/// The checks of the calculated version.
+record VersionText with TextMatch {}
+
+/// A Gradle property or an environment variable. Without checks, it only has to exist.
+record NamedValue with TextMatch {
+  name: String
+}
+
+/// The conditions of a rule. Each property, and each value of a list, is one condition.
+record Conditions {
+  /// The whole calculated version.
+  version: VersionText?
+  major: Int?
+  minor: Int?
+  patch: Int?
+  stageName: String?
+  stageNumber: Int?
+  /// The parts that the calculated version has.
+  has: [VersionPart]?
+  gradleProperties: [NamedValue]?
+  environmentVariables: [NamedValue]?
+}

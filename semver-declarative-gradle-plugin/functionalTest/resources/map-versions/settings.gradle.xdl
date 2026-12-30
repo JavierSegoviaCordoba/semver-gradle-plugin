@@ -1,0 +1,45 @@
+settings {
+  pluginManagement {
+    repositories ["MAVEN_LOCAL_TEST", :gradlePluginPortal, :mavenCentral]
+  }
+  plugins [
+    { id "com.javiersc.semver.declarative" version "SEMVER_VERSION" },
+  ]
+  rootProject {
+    name "sandbox"
+  }
+  semver {
+    tagPrefix "v"
+    mapVersions [
+      {
+        any {
+          stageName "SNAPSHOT"
+          gradleProperties [{ name "kotlinVersion" contains "dev" }]
+        }
+        version {
+          keep [:major, :minor, :patch]
+          metadata [GradleProperty { name "kotlinVersion" }, "SNAPSHOT"]
+        }
+      },
+      {
+        all {
+          gradleProperties [{ name "kotlinVersion" }]
+        }
+        version {
+          metadata [GradleProperty { name "kotlinVersion" }]
+        }
+      },
+      {
+        all {
+          gradleProperties [{ name "fixed" equalTo "true" }]
+        }
+        version {
+          major 7
+          minor 8
+          patch 9
+          stage { name "beta" number 3 }
+        }
+      },
+    ]
+  }
+}

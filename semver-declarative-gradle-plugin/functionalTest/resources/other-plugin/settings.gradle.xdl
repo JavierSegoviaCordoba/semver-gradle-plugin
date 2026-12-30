@@ -1,0 +1,13 @@
+settings {
+  pluginManagement {
+    repositories ["MAVEN_LOCAL_TEST", :gradlePluginPortal, :mavenCentral]
+    includedBuilds ["build-logic"]
+  }
+  plugins [
+    { id "com.example.library" },
+  ]
+  rootProject {
+    name "sandbox"
+  }
+  include ["same-prefix", "other-prefix", "calendar"]
+}

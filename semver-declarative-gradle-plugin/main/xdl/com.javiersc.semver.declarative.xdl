@@ -1,0 +1,13 @@
+plugin {
+  displayName "Semver Declarative"
+  description "Manage project versions automatically with git tags using Gradle Declarative"
+  tags ["semver", "calver", "git-tags", "git-version", "declarative"]
+  reactions [
+    :com.javiersc.semver.declarative.gradle.plugin.SemverProjectReaction,
+    :com.javiersc.semver.declarative.gradle.plugin.CalverProjectReaction,
+    :com.javiersc.semver.declarative.gradle.plugin.SemverSettingsReaction,
+    :com.javiersc.semver.declarative.gradle.plugin.CalverSettingsReaction,
+    :com.javiersc.semver.declarative.gradle.plugin.SemverNestedSettingsReaction,
+    :com.javiersc.semver.declarative.gradle.plugin.CalverNestedSettingsReaction,
+  ]
+}

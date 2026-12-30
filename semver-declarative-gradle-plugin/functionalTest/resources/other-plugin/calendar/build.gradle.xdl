@@ -1,0 +1,5 @@
+library {
+  calver {
+    tagPrefix "c"
+  }
+}

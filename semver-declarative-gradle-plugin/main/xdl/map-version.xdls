@@ -1,0 +1,50 @@
+package com.javiersc.semver.declarative.dsl
+
+/// A part of a version, `<major>.<minor>.<patch>[-<stage>][.<commits>+<hash>][+<metadata>]`.
+type VersionPart = Symbol where it in [:major, :minor, :patch, :stage, :commits, :hash, :metadata]
+
+/// The value of a Gradle property.
+record GradleProperty {
+  name: String
+}
+
+/// A text, or the Gradle property that has it.
+type Text = String | GradleProperty
+
+/// A number, or the Gradle property that has it.
+type Number = Int | GradleProperty
+
+/// A rule that changes the version when `all`, `any` and `none` match.
+///
+/// A rule without conditions always matches.
+record MapVersion {
+  /// Every condition must match.
+  all: Conditions?
+  /// At least one condition must match.
+  any: Conditions?
+  /// No condition can match.
+  none: Conditions?
+  /// The version when the rule matches.
+  version: MappedVersion
+}
+
+/// The version of a rule.
+record MappedVersion {
+  /// The parts of the calculated version to keep. All of them are kept by default.
+  keep: [VersionPart]?
+  major: Number?
+  minor: Number?
+  patch: Number?
+  stage: Stage?
+  commits: Number?
+  hash: Text?
+  /// The metadata, its values are joined with `-`.
+  metadata: [Text]?
+}
+
+/// The stage of a version, such as `alpha.1` or `SNAPSHOT`.
+record Stage {
+  name: Text
+  /// It is the number of the calculated version by default, if its stage is kept.
+  number: Number?
+}

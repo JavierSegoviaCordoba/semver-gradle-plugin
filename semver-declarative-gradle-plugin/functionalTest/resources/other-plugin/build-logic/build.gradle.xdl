@@ -1,0 +1,5 @@
+declarativePlugins {
+  dependencies {
+    api ["com.javiersc.semver:semver-declarative-gradle-plugin:SEMVER_VERSION"]
+  }
+}

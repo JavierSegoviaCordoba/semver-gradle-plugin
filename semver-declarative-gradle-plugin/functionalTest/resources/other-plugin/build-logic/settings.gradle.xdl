@@ -1,0 +1,8 @@
+settings {
+  plugins [
+    { id "declarative-plugins" },
+  ]
+  dependencyResolutionManagement {
+    repositories ["MAVEN_LOCAL_TEST", :gradlePluginPortal, :mavenCentral]
+  }
+}

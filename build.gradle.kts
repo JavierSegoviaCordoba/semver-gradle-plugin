@@ -16,3 +16,11 @@ hubdle {
         }
     }
 }
+
+subprojects {
+    tasks
+        .named { name: String -> name == "logLinkDokkaGeneratePublicationHtml" }
+        .configureEach { //
+            notCompatibleWithConfigurationCache("Dokka fails to store it with Gradle 9.10")
+        }
+}

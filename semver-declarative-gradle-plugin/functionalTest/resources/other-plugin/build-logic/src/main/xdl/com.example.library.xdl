@@ -1,0 +1,5 @@
+plugin {
+  displayName "Library"
+  description "A plugin that accepts the semver and calver blocks"
+  plugins ["com.javiersc.semver.declarative"]
+}

@@ -542,6 +542,122 @@ commit, so the first `createCalverTag` creates, for example, `v2026.12.0`.
 `com.javiersc.semver` and `com.javiersc.calver` cannot be applied to the same project, the build
 fails if both are.
 
+## Gradle Declarative
+
+> [!WARNING]
+> Gradle Declarative (XDL) is experimental, and it requires Gradle 9.10.
+
+The `com.javiersc.semver.declarative` plugin adds the `semver` and `calver` blocks:
+
+```
+// settings.gradle.xdl
+settings {
+  plugins [
+    { id "com.javiersc.semver.declarative" version "$version" },
+  ]
+  semver {
+    tagPrefix "v"
+  }
+}
+```
+
+In `settings`, the block configures every project. Both blocks have the same properties:
+
+| **Property**      | **Default value** |
+|-------------------|-------------------|
+| `enabled`         | `true`            |
+| `gitDir`          | `.git`            |
+| `commitsMaxCount` | _all of them_     |
+| `tagPrefix`       | _empty_           |
+| `mapVersions`     | _no rules_        |
+
+### Use the blocks inside other plugins
+
+A plugin accepts both blocks, in projects or in settings, when its schema has the `HasVersioning`
+trait:
+
+```
+// library.xdls
+package com.example.library
+
+import com.javiersc.semver.declarative.dsl
+
+root Library with HasVersioning {
+  library {}
+}
+```
+
+```
+// com.example.library.xdl
+plugin {
+  plugins ["com.javiersc.semver.declarative"]
+}
+```
+
+Then, each project can have its own version:
+
+```
+// build.gradle.xdl
+library {
+  semver {
+    tagPrefix "v"
+  }
+}
+```
+
+The block of a project replaces the one in the settings, with all its properties. A project cannot
+disable the versioning, or change between `semver` and `calver`, if it is enabled in the settings.
+
+### Map the version
+
+`mapVersions` is a list of rules, and only the first one that matches is applied:
+
+```
+semver {
+  tagPrefix "v"
+  mapVersions [
+    {
+      any {
+        stageName "SNAPSHOT"
+        gradleProperties [{ name "kotlinVersion" contains "dev" }]
+      }
+      version {
+        keep [:major, :minor, :patch]
+        metadata [GradleProperty { name "kotlinVersion" }, "SNAPSHOT"]
+      }
+    },
+  ]
+}
+```
+
+If the calculated version is `1.2.4-SNAPSHOT` and `kotlinVersion` is `2.4.0`, the version is
+`1.2.4+2.4.0-SNAPSHOT`.
+
+A rule matches when its three groups match, and a rule without groups always matches:
+
+- `all`: every condition matches
+- `any`: at least one condition matches
+- `none`: no condition matches
+
+The conditions are:
+
+| **Condition**                             | **Matches when**                                     |
+|-------------------------------------------|------------------------------------------------------|
+| `version`                                 | The calculated version passes the text checks        |
+| `major`, `minor`, `patch`                 | The number is the same                               |
+| `stageName`, `stageNumber`                | The stage has that name or that number               |
+| `has`                                     | The version has the part, for example `[:stage]`     |
+| `gradleProperties`, `environmentVariables`| The value exists and passes the text checks, if any  |
+
+The text checks are `equalTo`, `contains`, `startsWith`, `endsWith` and `matches`, which is a regular
+expression for the whole text.
+
+The `version` of a rule has:
+
+- `keep`: the parts of the calculated version to keep, all of them by default
+- `major`, `minor`, `patch`, `stage`, `commits`, `hash` and `metadata`: the new values, which can be a
+  literal or a `GradleProperty`. The values of `metadata` are joined with `-`
+
 ## License
 
 ```

@@ -1,0 +1,12 @@
+package com.example.library
+
+import com.javiersc.semver.declarative.dsl
+import xdl.gradle.bootstrap
+
+root Library with HasVersioning {
+  library {}
+}
+
+extension LibrarySettings with HasVersioning for Settings {
+  librarySettings {}
+}

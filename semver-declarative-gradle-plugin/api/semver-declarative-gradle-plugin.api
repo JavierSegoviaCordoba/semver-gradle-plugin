@@ -1,0 +1,222 @@
+public abstract interface class com/javiersc/semver/declarative/dsl/Calver : com/javiersc/semver/declarative/dsl/VersioningOptions, org/gradle/api/xdl/ExtensionFacade {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/Calver;
+}
+
+public final class com/javiersc/semver/declarative/dsl/Calver$Impl$ : com/javiersc/semver/declarative/dsl/Calver {
+	public fun commitsMaxCount ()Lorg/gradle/api/provider/Provider;
+	public fun enabled ()Lorg/gradle/api/provider/Provider;
+	public fun gitDir ()Lorg/gradle/api/provider/Provider;
+	public fun mapVersions ()Lorg/gradle/api/provider/Provider;
+	public fun tagPrefix ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/CalverSettings : com/javiersc/semver/declarative/dsl/VersioningOptions, org/gradle/api/xdl/ExtensionFacade {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/CalverSettings;
+}
+
+public final class com/javiersc/semver/declarative/dsl/CalverSettings$Impl$ : com/javiersc/semver/declarative/dsl/CalverSettings {
+	public fun commitsMaxCount ()Lorg/gradle/api/provider/Provider;
+	public fun enabled ()Lorg/gradle/api/provider/Provider;
+	public fun gitDir ()Lorg/gradle/api/provider/Provider;
+	public fun mapVersions ()Lorg/gradle/api/provider/Provider;
+	public fun tagPrefix ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/Conditions : org/gradle/api/xdl/Facade {
+	public abstract fun environmentVariables ()Lorg/gradle/api/provider/Provider;
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/Conditions;
+	public abstract fun gradleProperties ()Lorg/gradle/api/provider/Provider;
+	public abstract fun has ()Lorg/gradle/api/provider/Provider;
+	public abstract fun major ()Lorg/gradle/api/provider/Provider;
+	public abstract fun minor ()Lorg/gradle/api/provider/Provider;
+	public abstract fun patch ()Lorg/gradle/api/provider/Provider;
+	public abstract fun stageName ()Lorg/gradle/api/provider/Provider;
+	public abstract fun stageNumber ()Lorg/gradle/api/provider/Provider;
+	public abstract fun version ()Lorg/gradle/api/provider/Provider;
+}
+
+public final class com/javiersc/semver/declarative/dsl/Conditions$Impl$ : com/javiersc/semver/declarative/dsl/Conditions {
+	public fun environmentVariables ()Lorg/gradle/api/provider/Provider;
+	public fun gradleProperties ()Lorg/gradle/api/provider/Provider;
+	public fun has ()Lorg/gradle/api/provider/Provider;
+	public fun major ()Lorg/gradle/api/provider/Provider;
+	public fun minor ()Lorg/gradle/api/provider/Provider;
+	public fun patch ()Lorg/gradle/api/provider/Provider;
+	public fun stageName ()Lorg/gradle/api/provider/Provider;
+	public fun stageNumber ()Lorg/gradle/api/provider/Provider;
+	public fun version ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/GradleProperty : com/javiersc/semver/declarative/dsl/Number, com/javiersc/semver/declarative/dsl/Text, org/gradle/api/xdl/Facade {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/GradleProperty;
+	public abstract fun name ()Lorg/gradle/api/provider/Provider;
+}
+
+public final class com/javiersc/semver/declarative/dsl/GradleProperty$Impl$ : com/javiersc/semver/declarative/dsl/GradleProperty {
+	public fun name ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/HasVersioning : org/gradle/api/xdl/Facade {
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/MapVersion : org/gradle/api/xdl/Facade {
+	public abstract fun all ()Lorg/gradle/api/provider/Provider;
+	public abstract fun any ()Lorg/gradle/api/provider/Provider;
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/MapVersion;
+	public abstract fun none ()Lorg/gradle/api/provider/Provider;
+	public abstract fun version ()Lcom/javiersc/semver/declarative/dsl/MappedVersion;
+}
+
+public final class com/javiersc/semver/declarative/dsl/MapVersion$Impl$ : com/javiersc/semver/declarative/dsl/MapVersion {
+	public fun all ()Lorg/gradle/api/provider/Provider;
+	public fun any ()Lorg/gradle/api/provider/Provider;
+	public fun none ()Lorg/gradle/api/provider/Provider;
+	public fun version ()Lcom/javiersc/semver/declarative/dsl/MappedVersion;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/MappedVersion : org/gradle/api/xdl/Facade {
+	public abstract fun commits ()Lorg/gradle/api/provider/Provider;
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/MappedVersion;
+	public abstract fun hash ()Lorg/gradle/api/provider/Provider;
+	public abstract fun keep ()Lorg/gradle/api/provider/Provider;
+	public abstract fun major ()Lorg/gradle/api/provider/Provider;
+	public abstract fun metadata ()Lorg/gradle/api/provider/Provider;
+	public abstract fun minor ()Lorg/gradle/api/provider/Provider;
+	public abstract fun patch ()Lorg/gradle/api/provider/Provider;
+	public abstract fun stage ()Lorg/gradle/api/provider/Provider;
+}
+
+public final class com/javiersc/semver/declarative/dsl/MappedVersion$Impl$ : com/javiersc/semver/declarative/dsl/MappedVersion {
+	public fun commits ()Lorg/gradle/api/provider/Provider;
+	public fun hash ()Lorg/gradle/api/provider/Provider;
+	public fun keep ()Lorg/gradle/api/provider/Provider;
+	public fun major ()Lorg/gradle/api/provider/Provider;
+	public fun metadata ()Lorg/gradle/api/provider/Provider;
+	public fun minor ()Lorg/gradle/api/provider/Provider;
+	public fun patch ()Lorg/gradle/api/provider/Provider;
+	public fun stage ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/NamedValue : com/javiersc/semver/declarative/dsl/TextMatch {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/NamedValue;
+	public abstract fun name ()Lorg/gradle/api/provider/Provider;
+}
+
+public final class com/javiersc/semver/declarative/dsl/NamedValue$Impl$ : com/javiersc/semver/declarative/dsl/NamedValue {
+	public fun contains ()Lorg/gradle/api/provider/Provider;
+	public fun endsWith ()Lorg/gradle/api/provider/Provider;
+	public fun equalTo ()Lorg/gradle/api/provider/Provider;
+	public fun matches ()Lorg/gradle/api/provider/Provider;
+	public fun name ()Lorg/gradle/api/provider/Provider;
+	public fun startsWith ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/Number {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/Number;
+}
+
+public final class com/javiersc/semver/declarative/dsl/Number$IntValue : java/lang/Record, com/javiersc/semver/declarative/dsl/Number {
+	public fun <init> (I)V
+	public final fun equals (Ljava/lang/Object;)Z
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;)Lcom/javiersc/semver/declarative/dsl/Number$IntValue;
+	public final fun hashCode ()I
+	public final fun toString ()Ljava/lang/String;
+	public fun value ()I
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/Semver : com/javiersc/semver/declarative/dsl/VersioningOptions, org/gradle/api/xdl/ExtensionFacade {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/Semver;
+}
+
+public final class com/javiersc/semver/declarative/dsl/Semver$Impl$ : com/javiersc/semver/declarative/dsl/Semver {
+	public fun commitsMaxCount ()Lorg/gradle/api/provider/Provider;
+	public fun enabled ()Lorg/gradle/api/provider/Provider;
+	public fun gitDir ()Lorg/gradle/api/provider/Provider;
+	public fun mapVersions ()Lorg/gradle/api/provider/Provider;
+	public fun tagPrefix ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/SemverSettings : com/javiersc/semver/declarative/dsl/VersioningOptions, org/gradle/api/xdl/ExtensionFacade {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/SemverSettings;
+}
+
+public final class com/javiersc/semver/declarative/dsl/SemverSettings$Impl$ : com/javiersc/semver/declarative/dsl/SemverSettings {
+	public fun commitsMaxCount ()Lorg/gradle/api/provider/Provider;
+	public fun enabled ()Lorg/gradle/api/provider/Provider;
+	public fun gitDir ()Lorg/gradle/api/provider/Provider;
+	public fun mapVersions ()Lorg/gradle/api/provider/Provider;
+	public fun tagPrefix ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/Stage : org/gradle/api/xdl/Facade {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/Stage;
+	public abstract fun name ()Lorg/gradle/api/provider/Provider;
+	public abstract fun number ()Lorg/gradle/api/provider/Provider;
+}
+
+public final class com/javiersc/semver/declarative/dsl/Stage$Impl$ : com/javiersc/semver/declarative/dsl/Stage {
+	public fun name ()Lorg/gradle/api/provider/Provider;
+	public fun number ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/Text {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/Text;
+}
+
+public final class com/javiersc/semver/declarative/dsl/Text$StringValue : java/lang/Record, com/javiersc/semver/declarative/dsl/Text {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun equals (Ljava/lang/Object;)Z
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;)Lcom/javiersc/semver/declarative/dsl/Text$StringValue;
+	public final fun hashCode ()I
+	public final fun toString ()Ljava/lang/String;
+	public fun value ()Ljava/lang/String;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/TextMatch : org/gradle/api/xdl/Facade {
+	public abstract fun contains ()Lorg/gradle/api/provider/Provider;
+	public abstract fun endsWith ()Lorg/gradle/api/provider/Provider;
+	public abstract fun equalTo ()Lorg/gradle/api/provider/Provider;
+	public abstract fun matches ()Lorg/gradle/api/provider/Provider;
+	public abstract fun startsWith ()Lorg/gradle/api/provider/Provider;
+}
+
+public final class com/javiersc/semver/declarative/dsl/VersionPart : java/lang/Enum {
+	public static final field commits Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public static final field hash Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public static final field major Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public static final field metadata Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public static final field minor Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public static final field patch Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public static final field stage Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;)Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public fun toString ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/javiersc/semver/declarative/dsl/VersionPart;
+	public static fun values ()[Lcom/javiersc/semver/declarative/dsl/VersionPart;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/VersionText : com/javiersc/semver/declarative/dsl/TextMatch {
+	public static fun from (Lorg/gradle/api/xdl/ConfigurationNode;Lorg/gradle/api/provider/ProviderFactory;)Lcom/javiersc/semver/declarative/dsl/VersionText;
+}
+
+public final class com/javiersc/semver/declarative/dsl/VersionText$Impl$ : com/javiersc/semver/declarative/dsl/VersionText {
+	public fun contains ()Lorg/gradle/api/provider/Provider;
+	public fun endsWith ()Lorg/gradle/api/provider/Provider;
+	public fun equalTo ()Lorg/gradle/api/provider/Provider;
+	public fun matches ()Lorg/gradle/api/provider/Provider;
+	public fun startsWith ()Lorg/gradle/api/provider/Provider;
+}
+
+public abstract interface class com/javiersc/semver/declarative/dsl/VersioningOptions : org/gradle/api/xdl/Facade {
+	public abstract fun commitsMaxCount ()Lorg/gradle/api/provider/Provider;
+	public abstract fun enabled ()Lorg/gradle/api/provider/Provider;
+	public abstract fun gitDir ()Lorg/gradle/api/provider/Provider;
+	public abstract fun mapVersions ()Lorg/gradle/api/provider/Provider;
+	public abstract fun tagPrefix ()Lorg/gradle/api/provider/Provider;
+}
+
+public class com/javiersc/semver/declarative/xdl/DeclarativePlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/initialization/Settings;)V
+}
+

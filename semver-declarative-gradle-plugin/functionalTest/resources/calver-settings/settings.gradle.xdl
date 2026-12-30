@@ -1,0 +1,14 @@
+settings {
+  pluginManagement {
+    repositories ["MAVEN_LOCAL_TEST", :gradlePluginPortal, :mavenCentral]
+  }
+  plugins [
+    { id "com.javiersc.semver.declarative" version "SEMVER_VERSION" },
+  ]
+  rootProject {
+    name "sandbox"
+  }
+  calver {
+    tagPrefix "c"
+  }
+}

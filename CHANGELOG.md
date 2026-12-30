@@ -4,6 +4,8 @@
 
 ### Added
 
+- `com.javiersc.semver.declarative` plugin, which adds the `semver` and `calver` blocks to Gradle Declarative (XDL). It requires Gradle 9.10
+
 ### Changed
 
 ### Deprecated
@@ -15,6 +17,8 @@
 ### Removed
 
 ### Updated
+
+- `gradle -> 9.10.0-milestone-3`
 
 ## [0.10.0] - 2026-12-13
 

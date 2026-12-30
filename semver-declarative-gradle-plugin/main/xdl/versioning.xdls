@@ -1,0 +1,42 @@
+package com.javiersc.semver.declarative.dsl
+
+import xdl.gradle.bootstrap
+
+/// Accepts the `semver` and `calver` blocks.
+///
+/// Plugins add it to the roots and extensions of their schemas, for projects or for settings.
+trait HasVersioning
+
+/// The options of `semver` and `calver`.
+trait VersioningOptions {
+  /// Whether the project version is calculated.
+  enabled: Bool = true
+  /// The Git directory, relative to the settings directory. It is `.git` by default.
+  gitDir: String?
+  /// The maximum number of commits to check. All of them are checked by default.
+  commitsMaxCount: Int?
+  /// The prefix of the version tags.
+  tagPrefix: String = ""
+  /// The rules that change the calculated version. Only the first one that matches is applied.
+  mapVersions: [MapVersion]?
+}
+
+/// Semantic versioning, in the blocks of other plugins.
+extension Semver with VersioningOptions for HasVersioning {
+  semver {}
+}
+
+/// Calendar versioning, in the blocks of other plugins.
+extension Calver with VersioningOptions for HasVersioning {
+  calver {}
+}
+
+/// Semantic versioning for every project, in `settings`.
+extension SemverSettings with VersioningOptions for Settings {
+  semver {}
+}
+
+/// Calendar versioning for every project, in `settings`.
+extension CalverSettings with VersioningOptions for Settings {
+  calver {}
+}

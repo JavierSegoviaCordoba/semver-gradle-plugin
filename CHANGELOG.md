@@ -11,6 +11,7 @@
 ### Fixed
 
 - The Gradle Plugin Portal tags, which can't contain spaces
+- `git` fails on Windows if the path of the repository is too long
 
 ### Removed
 

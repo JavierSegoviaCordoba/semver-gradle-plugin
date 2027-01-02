@@ -1,5 +1,6 @@
 package com.javiersc.semver.project.gradle.plugin
 
+import com.javiersc.gradle.common.test.extensions.ProjectTempDirFactory
 import com.javiersc.gradle.project.test.extensions.GradleProjectTest
 import com.javiersc.semver.project.gradle.plugin.tasks.CreateCalverTagTask
 import com.javiersc.semver.project.gradle.plugin.tasks.PrintCalverTask
@@ -10,7 +11,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import java.io.File
-import java.nio.file.Files
 import java.time.Instant
 import java.time.ZoneOffset.UTC
 import kotlin.test.Test
@@ -20,6 +20,7 @@ import org.eclipse.jgit.transport.URIish
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.named
+import org.junit.jupiter.api.io.TempDir
 
 class CalverTasksIntegrationTest : GradleProjectTest() {
 
@@ -73,10 +74,11 @@ class CalverTasksIntegrationTest : GradleProjectTest() {
     }
 
     @Test
-    fun `given a repository with a remote when the push tag task runs then it pushes the calver tag`() {
+    fun `given a repository with a remote when the push tag task runs then it pushes the calver tag`(
+        @TempDir(factory = ProjectTempDirFactory::class) remoteDir: File
+    ) {
         gradleProjectTest {
             initRepositoryInDecember()
-            val remoteDir: File = Files.createTempDirectory("calver-remote").toFile()
             Git.init().setBare(true).setDirectory(remoteDir).call()
             projectDir.git
                 .remoteAdd()

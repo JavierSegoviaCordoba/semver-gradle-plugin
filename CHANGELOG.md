@@ -16,6 +16,8 @@
 
 ### Updated
 
+- `com.javiersc.hubdle:com.javiersc.hubdle.gradle.plugin -> 0.26.0`
+
 ## [0.10.0] - 2026-12-13
 
 ### Added

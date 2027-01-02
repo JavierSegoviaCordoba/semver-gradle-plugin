@@ -57,6 +57,8 @@ internal fun gitCommandLine(gitDir: File, arguments: List<String>): List<String>
         "--git-dir=${gitDir.absolutePath}",
         "--work-tree=${gitDir.workTree.absolutePath}",
         "--no-optional-locks",
+        "-c",
+        "core.longpaths=true",
     ) + arguments
 
 private val File.workTree: File

@@ -1,5 +1,6 @@
 package com.javiersc.semver.project.gradle.plugin
 
+import com.javiersc.gradle.common.test.extensions.ProjectTempDirFactory
 import com.javiersc.gradle.project.test.extensions.GradleProjectTest
 import com.javiersc.semver.project.gradle.plugin.tasks.CreateSemverTagTask
 import com.javiersc.semver.project.gradle.plugin.tasks.PrintSemverTask
@@ -9,13 +10,13 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.transport.URIish
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.named
+import org.junit.jupiter.api.io.TempDir
 
 class SemverTasksIntegrationTest : GradleProjectTest() {
 
@@ -59,10 +60,11 @@ class SemverTasksIntegrationTest : GradleProjectTest() {
     }
 
     @Test
-    fun `given a repository with a remote when the push tag task runs then it pushes the semver tag`() {
+    fun `given a repository with a remote when the push tag task runs then it pushes the semver tag`(
+        @TempDir(factory = ProjectTempDirFactory::class) remoteDir: File
+    ) {
         gradleProjectTest {
             initRepositoryWithVersionTag()
-            val remoteDir: File = Files.createTempDirectory("semver-remote").toFile()
             Git.init().setBare(true).setDirectory(remoteDir).call()
             projectDir.git
                 .remoteAdd()
